@@ -4,6 +4,8 @@ const browser = await chromium.launch({ headless: true, args: ['--mute-audio'] }
 for (const width of [390, 1440]) {
   const page = await browser.newPage({ viewport: { width, height: 844 } });
   await page.goto(new URL('../apps/teleprompter/index.html', import.meta.url).href);
+  if (await page.locator('.brand-logo[alt="Aaruni Tech"]').count() !== 1) throw new Error('Aaruni logo missing');
+  if (await page.locator('[data-aaruni-footer="canonical"]').count() !== 1) throw new Error('Aaruni footer missing');
   await page.locator('#file').setInputFiles({ name: 'sample.txt', mimeType: 'text/plain', buffer: Buffer.from('Hello world, this is a test. Next sentence.') });
   await page.evaluate(() => {
     window.__spoken = [];
