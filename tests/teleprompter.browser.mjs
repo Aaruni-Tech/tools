@@ -2,7 +2,7 @@
 import { chromium } from '@playwright/test';
 import { stat } from 'node:fs/promises';
 const browser = await chromium.launch({ headless: true, args: ['--mute-audio', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
-for (const width of [390, 1440]) {
+for (const width of [320, 390, 600, 768, 1024, 1440]) {
   const page = await browser.newPage({ viewport: { width, height: 844 }, acceptDownloads: true });
   await page.goto(new URL('../apps/teleprompter/index.html', import.meta.url).href);
   if (await page.locator('.brand-logo[alt="Aaruni Tech"]').count() !== 1) throw new Error('Aaruni logo missing');
@@ -67,13 +67,15 @@ for (const width of [390, 1440]) {
   await page.locator('#tree button[data-path="Root/Part A/one.txt"]').click();
   await page.locator('#script').filter({ hasText: 'Folder script.' }).waitFor();
   const folderLoaded = await page.locator('.word.active').textContent();
-  if (width === 390) await page.locator('#files-button').click();
+  if (width <= 600) await page.locator('#files-button').click();
   await page.getByRole('button', { name: 'Actions for file one.txt' }).click();
   await page.getByRole('menuitem', { name: 'Rename file' }).click();
   await page.locator('#rename-input').fill('renamed.txt');
   await page.locator('#rename-form button[type=submit]').click();
   await page.locator('#rename-dialog').waitFor({ state: 'hidden' });
   await page.getByRole('button', { name: 'Actions for folder Part A' }).click();
+  const menuBounds = await page.locator('.item-menu .menu-pop:visible').boundingBox();
+  if (!menuBounds || menuBounds.x < 0 || menuBounds.y < 0 || menuBounds.x + menuBounds.width > width || menuBounds.y + menuBounds.height > 844) throw new Error('Action menu clipped at viewport width '+width+': '+JSON.stringify(menuBounds));
   await page.getByRole('menuitem', { name: 'Rename folder' }).click();
   await page.locator('#rename-input').fill('Section 1');
   await page.locator('#rename-form button[type=submit]').click();
@@ -100,7 +102,7 @@ for (const width of [390, 1440]) {
   await page.locator('#speed-value').fill('175');
   await page.locator('#speed-value').dispatchEvent('input');
   if (await page.locator('#speed-slider').inputValue() !== '175') throw new Error('Editable speed number did not update slider');
-  if (width === 390) await page.locator('#files-button').click();
+  if (width <= 600) await page.locator('#files-button').click();
   await page.getByRole('button', { name: 'Actions for file sample.txt' }).click();
   await page.getByRole('menuitem', { name: 'Delete file' }).click();
   await page.locator('#delete-confirm').click();
