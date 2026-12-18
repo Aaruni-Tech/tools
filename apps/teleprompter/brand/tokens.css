@@ -1,0 +1,162 @@
+/*
+ * Syllovo brand tokens. GENERATED from src/tokens.ts; do not edit by hand.
+ * Run `pnpm --filter @syllovo/brand generate` after changing tokens.ts.
+ * Names follow shadcn/ui conventions so every shadcn component themes automatically.
+ */
+:root {
+  color-scheme: light;
+  --background: #FFFFFF;
+  --foreground: #09090B;
+  --surface: #FAFAFA;
+  --surface-foreground: #09090B;
+  --card: #FFFFFF;
+  --card-foreground: #09090B;
+  --popover: #FFFFFF;
+  --popover-foreground: #09090B;
+  --primary: #09090B;
+  --primary-foreground: #FAFAFA;
+  --secondary: #F4F4F5;
+  --secondary-foreground: #18181B;
+  --muted: #F4F4F5;
+  --muted-foreground: #696970;
+  --accent: #F4F4F5;
+  --accent-foreground: #18181B;
+  --brand: #4F46E5;
+  --brand-foreground: #FFFFFF;
+  --brand-soft: #EEF2FF;
+  --brand-soft-foreground: #4338CA;
+  --destructive: #DC2626;
+  --destructive-foreground: #FFFFFF;
+  --success: #047857;
+  --success-foreground: #FFFFFF;
+  --warning: #B45309;
+  --warning-foreground: #FFFFFF;
+  --border: #E4E4E7;
+  --border-strong: #D4D4D8;
+  --input: #E4E4E7;
+  --ring: #4F46E5;
+  --coursera-accent: #0056D2;
+  --chart-1: #4F46E5;
+  --chart-2: #0EA5E9;
+  --chart-3: #10B981;
+  --chart-4: #F59E0B;
+  --chart-5: #E11D48;
+  --sidebar: #FAFAFA;
+  --sidebar-foreground: #09090B;
+  --sidebar-primary: #09090B;
+  --sidebar-primary-foreground: #FAFAFA;
+  --sidebar-accent: #F4F4F5;
+  --sidebar-accent-foreground: #18181B;
+  --sidebar-border: #E4E4E7;
+  --sidebar-ring: #4F46E5;
+
+  --at-canvas: #fafafa;
+  --at-surface: #ffffff;
+  --at-surface-subtle: #f4f4f5;
+  --at-surface-hover: #f1f5f9;
+  --at-ink: #0f172a;
+  --at-ink-secondary: #475569;
+  --at-ink-muted: #64748b;
+  --at-border: #e4e4e7;
+  --at-border-strong: #d4d4d8;
+  --at-cta-bg: #111827;
+  --at-cta-fg: #ffffff;
+  --at-cta-hover: #1f2937;
+  --at-dawn: #fe5f01;
+  --at-brand: var(--at-dawn);
+  --at-brand-soft: #fff7ed;
+  --at-brand-ink: #c2410c;
+  --at-warning: #d97706;
+  --at-warning-soft: #fef3c7;
+  --at-warning-border: #f59e0b;
+  --at-warning-ink: #78350f;
+  --at-success: #059669;
+  --at-success-soft: #dcfce7;
+  --at-success-border: #22c55e;
+  --at-success-ink: #14532d;
+  --at-danger: #dc2626;
+  --at-danger-soft: #fee2e2;
+  --at-danger-border: #ef4444;
+  --at-danger-ink: #7f1d1d;
+  --at-info: #0284c7;
+  --at-info-soft: #e0f2fe;
+  --at-info-border: #38bdf8;
+  --at-info-ink: #0c4a6e;
+  --at-radius-sm: 10px;
+  --at-radius-md: 14px;
+  --at-radius-lg: 20px;
+  --at-radius-pill: 9999px;
+  --at-font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --at-font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --overlay: rgb(9 9 11 / 0.4);
+  --radius: 0.625rem;
+  --syllovo-font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --syllovo-font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --shadow-xs: 0 1px 2px 0 rgb(9 9 11 / 0.04);
+  --shadow-sm: 0 1px 3px 0 rgb(9 9 11 / 0.06), 0 1px 2px -1px rgb(9 9 11 / 0.04);
+  --shadow-md: 0 4px 12px -2px rgb(9 9 11 / 0.08), 0 2px 4px -2px rgb(9 9 11 / 0.04);
+  --shadow-lg: 0 12px 32px -8px rgb(9 9 11 / 0.12), 0 4px 8px -4px rgb(9 9 11 / 0.05);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(0.3, 0, 0, 1.2);
+}
+
+.dark,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #09090B;
+  --foreground: #FAFAFA;
+  --surface: #0F0F12;
+  --surface-foreground: #FAFAFA;
+  --card: #111113;
+  --card-foreground: #FAFAFA;
+  --popover: #111113;
+  --popover-foreground: #FAFAFA;
+  --primary: #FAFAFA;
+  --primary-foreground: #09090B;
+  --secondary: #27272A;
+  --secondary-foreground: #FAFAFA;
+  --muted: #27272A;
+  --muted-foreground: #A1A1AA;
+  --accent: #27272A;
+  --accent-foreground: #FAFAFA;
+  --brand: #818CF8;
+  --brand-foreground: #09090B;
+  --brand-soft: #1E1B4B;
+  --brand-soft-foreground: #C7D2FE;
+  --destructive: #F87171;
+  --destructive-foreground: #09090B;
+  --success: #34D399;
+  --success-foreground: #09090B;
+  --warning: #FBBF24;
+  --warning-foreground: #09090B;
+  --border: #27272A;
+  --border-strong: #3F3F46;
+  --input: #3F3F46;
+  --ring: #818CF8;
+  --coursera-accent: #82B5FF;
+  --chart-1: #818CF8;
+  --chart-2: #38BDF8;
+  --chart-3: #34D399;
+  --chart-4: #FBBF24;
+  --chart-5: #FB7185;
+  --sidebar: #0F0F12;
+  --sidebar-foreground: #FAFAFA;
+  --sidebar-primary: #FAFAFA;
+  --sidebar-primary-foreground: #09090B;
+  --sidebar-accent: #27272A;
+  --sidebar-accent-foreground: #FAFAFA;
+  --sidebar-border: #27272A;
+  --sidebar-ring: #818CF8;
+  --overlay: rgb(0 0 0 / 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "syllovo-teleprompter",
+  "pages_build_output_dir": "./apps/teleprompter",
+  "compatibility_date": "2026-12-18",
+  "vars": {
+    "SYLLOVO_CF_ACCESS_TEAM": "winter-recipe-5b98.cloudflareaccess.com",
+    "SYLLOVO_CF_ACCESS_AUD": "3c829dd8fbbd0388a5c2961a5e094bdaf3135ea5863f03ba61f44d11252fe364"
+  },
+  "d1_databases": [
+    {
+      "binding": "LIBRARY_DB",
+      "database_name": "aaruni-teleprompter-library",
+      "database_id": "ad854bc2-2ff5-4fd8-8572-cc6e04a01faa"
+    }
+  ]
+}

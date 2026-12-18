@@ -1,0 +1,518 @@
+/* ==========================================================================
+   AARUNI TECH & AARUNI CLOUD — CANONICAL WHITE-FIRST BASE BRANDING CSS
+   Repository: https://github.com/Aaruni-Tech/AaruniTech-Branding-UI (@aarunitech/brand)
+   Laws:
+     - AARUNI-WHITE-THEME-FIRST-01 (Pure Crisp White #FFFFFF on #FAFAFA Canvas)
+     - AARUNI-MINIMALIST-BRAND-COMPONENTS-LAW-01 (Standardized Cards, Buttons, Pills, Alerts, Toasters)
+     - AARUNI-SEMANTIC-ALERT-COLORS-01 (Warning = Crisp Yellow #FEF3C7/#F59E0B · Error = Crisp Red #FEE2E2/#EF4444)
+     - AARUNI-MINIMALIST-PROGRESSIVE-DISCLOSURE-LAW-01 (Max 4 Upfront Topbar Groups)
+     - AARUNI-MEDIA-TRANSPORT-LAW-01 (Centered 44px Circular Play/Pause Transport)
+   ========================================================================== */
+
+:root {
+  /* Surfaces */
+  --at-canvas: #fafafa;
+  --at-surface: #ffffff;
+  --at-surface-subtle: #f4f4f5;
+  --at-surface-hover: #f1f5f9;
+
+  /* Typography */
+  --at-ink: #0f172a;
+  --at-ink-secondary: #475569;
+  --at-ink-muted: #64748b;
+
+  /* Borders & Elevation */
+  --at-border: #e4e4e7;
+  --at-border-strong: #d4d4d8;
+  --at-radius-sm: 10px;
+  --at-radius-md: 14px;
+  --at-radius-lg: 20px;
+  --at-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --at-shadow-sm: 0 4px 16px rgba(15, 23, 42, 0.05);
+
+  /* Brand & Semantic Actions (Bootstrap / Aaruni Standard: Warning=Yellow, Error/Danger=Red, Success=Green, Info=Blue) */
+  --at-cta-bg: #111827;
+  --at-cta-fg: #ffffff;
+  --at-cta-hover: #1f2937;
+  --at-brand: #fe5f01;
+  --at-brand-soft: #fff7ed;
+  --at-brand-ink: #c2410c;
+  --at-warning: #d97706;
+  --at-warning-soft: #fef3c7;
+  --at-warning-border: #f59e0b;
+  --at-warning-ink: #78350f;
+  --at-danger: #dc2626;
+  --at-danger-soft: #fee2e2;
+  --at-danger-border: #ef4444;
+  --at-danger-ink: #7f1d1d;
+  --at-success: #059669;
+  --at-success-soft: #dcfce7;
+  --at-success-border: #22c55e;
+  --at-success-ink: #14532d;
+  --at-info: #0284c7;
+  --at-info-soft: #e0f2fe;
+  --at-info-border: #38bdf8;
+  --at-info-ink: #0c4a6e;
+
+  /* Teleprompter & Coaching Semantic Mood Palette (AARUNI-MOOD-COLOR-CODING-LAW-01) */
+  --at-mood-calm-soft: #e0f2fe;
+  --at-mood-calm-border: #0284c7;
+  --at-mood-calm-ink: #075985;
+  --at-mood-curious-soft: #f3e8ff;
+  --at-mood-curious-border: #9333ea;
+  --at-mood-curious-ink: #581c87;
+  --at-mood-caution-soft: #fef3c7;
+  --at-mood-caution-border: #d97706;
+  --at-mood-caution-ink: #78350f;
+  --at-mood-smile-soft: #dcfce7;
+  --at-mood-smile-border: #16a34a;
+  --at-mood-smile-ink: #14532d;
+  --at-mood-warm-soft: #ffe4e6;
+  --at-mood-warm-border: #e11d48;
+  --at-mood-warm-ink: #881337;
+  --at-mood-guide-soft: #e0e7ff;
+  --at-mood-guide-border: #4f46e5;
+  --at-mood-guide-ink: #312e81;
+  --at-mood-finish-soft: #ccfbf1;
+  --at-mood-finish-border: #0d9488;
+  --at-mood-finish-ink: #134e4a;
+
+  color-scheme: light;
+}
+
+/* [REQ-V3-127] Universal Dark-Mode Brand Token Parity (.dark AND [data-theme="dark"]) */
+.dark,
+[data-theme="dark"] {
+  --at-canvas: #09090b;
+  --at-surface: #111113;
+  --at-surface-subtle: #18181b;
+  --at-surface-hover: #27272a;
+  --at-ink: #fafafa;
+  --at-ink-secondary: #d4d4d8;
+  --at-ink-muted: #a1a1aa;
+  --at-border: #27272a;
+  --at-border-strong: #3f3f46;
+  --at-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --at-shadow-sm: 0 6px 20px rgba(0, 0, 0, 0.45);
+  --at-cta-bg: #fafafa;
+  --at-cta-fg: #09090b;
+  --at-cta-hover: #e4e4e7;
+  --at-brand: #fb923c;
+  --at-brand-soft: #431407;
+  --at-brand-ink: #fdba74;
+  --at-warning: #f59e0b;
+  --at-warning-soft: #422006;
+  --at-warning-border: #b45309;
+  --at-warning-ink: #fde68a;
+  --at-danger: #f87171;
+  --at-danger-soft: #450a0a;
+  --at-danger-border: #b91c1c;
+  --at-danger-ink: #fecaca;
+  --at-success: #34d399;
+  --at-success-soft: #052e16;
+  --at-success-border: #15803d;
+  --at-success-ink: #bbf7d0;
+  --at-info: #38bdf8;
+  --at-info-soft: #082f49;
+  --at-info-border: #0369a1;
+  --at-info-ink: #bae6fd;
+  --at-mood-calm-soft: #082f49;
+  --at-mood-calm-ink: #bae6fd;
+  --at-mood-curious-soft: #2e1065;
+  --at-mood-curious-ink: #e9d5ff;
+  --at-mood-caution-soft: #422006;
+  --at-mood-caution-ink: #fde68a;
+  --at-mood-smile-soft: #052e16;
+  --at-mood-smile-ink: #bbf7d0;
+  --at-mood-warm-soft: #4c0519;
+  --at-mood-warm-ink: #fecdd3;
+  --at-mood-guide-soft: #1e1b4b;
+  --at-mood-guide-ink: #c7d2fe;
+  --at-mood-finish-soft: #042f2e;
+  --at-mood-finish-ink: #99f6e4;
+  color-scheme: dark;
+}
+
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background-color: var(--at-canvas);
+  color: var(--at-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Plus Jakarta Sans", "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 1. Crisp White Surface Cards */
+.at-card {
+  background: var(--at-surface);
+  border: 1px solid var(--at-border);
+  border-radius: var(--at-radius-lg);
+  box-shadow: var(--at-shadow-xs);
+  padding: 24px;
+}
+
+.at-card-compact {
+  background: var(--at-surface);
+  border: 1px solid var(--at-border);
+  border-radius: var(--at-radius-md);
+  box-shadow: var(--at-shadow-xs);
+  padding: 16px;
+}
+
+/* 2. Minimalist 4-Group Progressive-Disclosure Topbar */
+.at-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+  background: var(--at-surface);
+  border-bottom: 1px solid var(--at-border);
+}
+
+.at-topbar-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* 3. Canonical Buttons (Primary, Brand, Secondary, Ghost, Icon, Transport) */
+.at-btn,
+.at-btn-primary,
+.at-btn-brand,
+.at-btn-secondary,
+.at-btn-ghost,
+.at-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 20px;
+  border-radius: 9999px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.08s ease;
+}
+
+.at-btn-primary {
+  border: 1px solid var(--at-cta-bg);
+  background: var(--at-cta-bg);
+  color: var(--at-cta-fg);
+}
+
+.at-btn-primary:hover {
+  background: var(--at-cta-hover);
+  border-color: var(--at-cta-hover);
+}
+
+.at-btn-brand {
+  border: 1px solid var(--at-brand);
+  background: var(--at-brand);
+  color: #ffffff;
+}
+
+.at-btn-brand:hover {
+  background: var(--at-brand-ink);
+  border-color: var(--at-brand-ink);
+}
+
+.at-btn-secondary {
+  border: 1px solid var(--at-border);
+  background: var(--at-surface);
+  color: var(--at-ink);
+  font-weight: 500;
+}
+
+.at-btn-secondary:hover {
+  background: var(--at-surface-subtle);
+}
+
+.at-btn-ghost {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--at-ink-secondary);
+  padding: 0 14px;
+}
+
+.at-btn-ghost:hover {
+  background: var(--at-surface-subtle);
+  color: var(--at-ink);
+}
+
+.at-btn-sm {
+  min-height: 34px;
+  padding: 0 14px;
+  font-size: 12.5px;
+}
+
+.at-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  border: 1px solid var(--at-border);
+  background: var(--at-surface);
+  color: var(--at-ink);
+  cursor: pointer;
+}
+
+.at-btn-icon:hover {
+  background: var(--at-surface-subtle);
+}
+
+/* 4. Semantic Status Pills & Alerts (Warning = Yellow, Error/Danger = Red, Success = Green, Info = Blue) */
+.at-pill-brand,
+.at-pill-warning,
+.at-pill-danger,
+.at-pill-error,
+.at-pill-success,
+.at-pill-info,
+.at-pill-neutral {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.at-pill-brand {
+  background: var(--at-brand-soft, #fff7ed);
+  color: var(--at-brand-ink, #c2410c);
+}
+
+.at-pill-warning {
+  background: var(--at-warning-soft, #fef3c7);
+  border: 1px solid var(--at-warning-border, #f59e0b);
+  color: var(--at-warning-ink, #78350f);
+}
+
+.at-pill-danger,
+.at-pill-error {
+  background: var(--at-danger-soft, #fee2e2);
+  border: 1px solid var(--at-danger-border, #ef4444);
+  color: var(--at-danger-ink, #7f1d1d);
+}
+
+.at-pill-success {
+  background: var(--at-success-soft, #dcfce7);
+  color: var(--at-success-ink, #14532d);
+}
+
+.at-pill-info {
+  background: var(--at-info-soft, #e0f2fe);
+  color: var(--at-info-ink, #0c4a6e);
+}
+
+.at-pill-neutral {
+  background: var(--at-surface-subtle, #f4f4f5);
+  color: var(--at-ink-secondary, #475569);
+}
+
+/* 4a. Semantic Coaching Mood Capsules (Calm=Sky Blue, Curious=Purple, Slow&Firm=Amber, Smile=Emerald, Warm=Rose, Guide=Indigo, Finish=Teal) */
+.at-mood-calm {
+  background: var(--at-mood-calm-soft, #e0f2fe);
+  border: 1.5px solid var(--at-mood-calm-border, #0284c7);
+  color: var(--at-mood-calm-ink, #075985);
+}
+.at-mood-curious {
+  background: var(--at-mood-curious-soft, #f3e8ff);
+  border: 1.5px solid var(--at-mood-curious-border, #9333ea);
+  color: var(--at-mood-curious-ink, #581c87);
+}
+.at-mood-caution {
+  background: var(--at-mood-caution-soft, #fef3c7);
+  border: 1.5px solid var(--at-mood-caution-border, #d97706);
+  color: var(--at-mood-caution-ink, #78350f);
+}
+.at-mood-smile {
+  background: var(--at-mood-smile-soft, #dcfce7);
+  border: 1.5px solid var(--at-mood-smile-border, #16a34a);
+  color: var(--at-mood-smile-ink, #14532d);
+}
+.at-mood-warm {
+  background: var(--at-mood-warm-soft, #ffe4e6);
+  border: 1.5px solid var(--at-mood-warm-border, #e11d48);
+  color: var(--at-mood-warm-ink, #881337);
+}
+.at-mood-guide {
+  background: var(--at-mood-guide-soft, #e0e7ff);
+  border: 1.5px solid var(--at-mood-guide-border, #4f46e5);
+  color: var(--at-mood-guide-ink, #312e81);
+}
+.at-mood-finish {
+  background: var(--at-mood-finish-soft, #ccfbf1);
+  border: 1.5px solid var(--at-mood-finish-border, #0d9488);
+  color: var(--at-mood-finish-ink, #134e4a);
+}
+
+/* 4b. Canonical Semantic Alerts & Dismissible Toasters (Bootstrap / Aaruni Standard) */
+.at-alert,
+.at-toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 8px 14px;
+  border-radius: var(--at-radius-sm, 10px);
+  border: 1px solid var(--at-border, #e4e4e7);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.at-alert-warning,
+.at-toast-warning {
+  background-color: var(--at-warning-soft, #fef3c7);
+  border-color: var(--at-warning-border, #f59e0b);
+  color: var(--at-warning-ink, #78350f);
+}
+
+.at-alert-danger,
+.at-alert-error,
+.at-toast-danger,
+.at-toast-error {
+  background-color: var(--at-danger-soft, #fee2e2);
+  border-color: var(--at-danger-border, #ef4444);
+  color: var(--at-danger-ink, #7f1d1d);
+}
+
+.at-alert-success,
+.at-toast-success {
+  background-color: var(--at-success-soft, #dcfce7);
+  border-color: var(--at-success-border, #22c55e);
+  color: var(--at-success-ink, #14532d);
+}
+
+.at-alert-info,
+.at-toast-info {
+  background-color: var(--at-info-soft, #e0f2fe);
+  border-color: var(--at-info-border, #38bdf8);
+  color: var(--at-info-ink, #0c4a6e);
+}
+
+.at-toast-close {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 9999px;
+  border: 1px solid currentColor;
+  background: rgba(255, 255, 255, 0.72);
+  color: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* 5. Form Controls */
+.at-input, .at-textarea, .at-select {
+  width: 100%;
+  border: 1px solid var(--at-border);
+  border-radius: var(--at-radius-md);
+  background: var(--at-surface);
+  color: var(--at-ink);
+  padding: 10px 14px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.at-input:focus, .at-textarea:focus, .at-select:focus {
+  border-color: var(--at-ink);
+}
+
+/* 6. Centered Media Transport Bar (AARUNI-MEDIA-TRANSPORT-LAW-01) */
+.at-transport-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 18px;
+  background: var(--at-surface);
+  border: 1px solid var(--at-border);
+  border-radius: 9999px;
+  box-shadow: var(--at-shadow-xs);
+}
+
+.at-btn-transport-play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  border: 1px solid var(--at-cta-bg);
+  background: var(--at-cta-bg);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.at-btn-transport-play:hover {
+  background: var(--at-brand);
+  border-color: var(--at-brand);
+}
+
+/* Permanent Zero-Visible-Scrollbar & Thin Lightweight App Law (AARUNI-ZERO-VISIBLE-SCROLLBAR-LAW-01) */
+html, body, * {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Opt-in architecture library palette, shared by local and hosted Atlas. */
+.at-library {
+  --at-library-canvas: var(--at-canvas);
+  --at-library-paper: var(--at-surface);
+  --at-library-ink: var(--at-ink);
+  --at-library-sub: #526171;
+  --at-library-line: var(--at-border);
+  --at-library-tint: #fff1e8;
+  --at-library-tint-ink: #a83f07;
+  --at-library-action: var(--at-cta-bg);
+  --at-library-on-action: #fff;
+  --at-library-focus: #da5305;
+  --at-library-mark: var(--at-brand);
+  --at-library-mark-ink: #fff;
+}
+[data-theme="dark"] .at-library {
+  --at-library-canvas: #12171e;
+  --at-library-paper: #1b222b;
+  --at-library-ink: #f2f5f8;
+  --at-library-sub: #b5c0cc;
+  --at-library-line: #363f4c;
+  --at-library-tint: #352922;
+  --at-library-tint-ink: #ffa36d;
+  --at-library-action: #f4f5f6;
+  --at-library-on-action: #111827;
+  --at-library-mark: #fe5f01;
+}

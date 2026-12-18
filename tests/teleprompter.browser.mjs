@@ -1,0 +1,90 @@
+/* global DataTransfer, document, window */
+import { chromium } from '@playwright/test';
+const browser = await chromium.launch({ headless: true, args: ['--mute-audio'] });
+for (const width of [390, 1440]) {
+  const page = await browser.newPage({ viewport: { width, height: 844 } });
+  await page.goto(new URL('../apps/teleprompter/index.html', import.meta.url).href);
+  await page.locator('#file').setInputFiles({ name: 'sample.txt', mimeType: 'text/plain', buffer: Buffer.from('Hello world, this is a test. Next sentence.') });
+  await page.evaluate(() => {
+    window.__spoken = [];
+    window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+    Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: {
+      cancel() {}, getVoices() { return [{ lang: 'en-US', localService: true, name: 'US English' }]; },
+      speak(utterance) { window.__spoken.push({ text: utterance.text, lang: utterance.lang, voice: utterance.voice?.name }); },
+    } });
+  });
+  await page.locator('.word').first().click();
+  const spoken = await page.evaluate(() => window.__spoken[0]);
+  if (spoken?.text !== 'Hello' || spoken.lang !== 'en-US' || spoken.voice !== 'US English') throw new Error('US pronunciation failed: '+JSON.stringify(spoken));
+  const first = await page.locator('.word.active').textContent();
+  const focusBefore = await page.locator('.phrase.active').count();
+  const focusTextBefore = await page.locator('.phrase.active').textContent();
+  await page.locator('#play').click();
+  await page.waitForTimeout(650);
+  const second = await page.locator('.word.active').textContent();
+  const focusAfter = await page.locator('.phrase.active').count();
+  const focusTextAfter = await page.locator('.phrase.active').textContent();
+  if (!(await page.locator('.app').evaluate(el => el.classList.contains('reading')))) throw new Error('Reading mode missing');
+  await page.locator('#exit-reading').click();
+  await page.locator('#settings-button').click();
+  const settingsVisible = await page.locator('#period').isVisible();
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => {
+    const item = new File(['Folder script.'], 'one.txt', { type: 'text/plain' });
+    Object.defineProperty(item, 'webkitRelativePath', { value: 'Root/Part A/one.txt' });
+    const transfer = new DataTransfer();
+    transfer.items.add(item);
+    const input = document.getElementById('folder');
+    input.files = transfer.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await page.locator('#tree button[data-path="Root/Part A/one.txt"]').waitFor();
+  const folderVisible = await page.locator('#tree summary').allTextContents();
+  await page.locator('#tree button[data-path="Root/Part A/one.txt"]').click();
+  await page.locator('#script').filter({ hasText: 'Folder script.' }).waitFor();
+  const folderLoaded = await page.locator('.word.active').textContent();
+  if (width === 390) await page.locator('#files-button').click();
+  await page.getByRole('button', { name: 'Rename file one.txt' }).click();
+  await page.locator('#rename-input').fill('renamed.txt');
+  await page.locator('#rename-form button[type=submit]').click();
+  await page.locator('#rename-dialog').waitFor({ state: 'hidden' });
+  await page.getByRole('button', { name: 'Rename folder Part A' }).click();
+  await page.locator('#rename-input').fill('Section 1');
+  await page.locator('#rename-form button[type=submit]').click();
+  await page.locator('#rename-dialog').waitFor({ state: 'hidden' });
+  await page.getByRole('button', { name: 'Edit file renamed.txt' }).click();
+  await page.locator('#edit-text').fill('Edited script for practice.');
+  await page.locator('#edit-form button[type=submit]').click();
+  await page.locator('#script').filter({ hasText: 'Edited script for practice.' }).waitFor();
+  await page.locator('#settings-button').click();
+  await page.locator('#wpm').fill('150');
+  await page.locator('#wpm').dispatchEvent('input');
+  const stampVisible = await page.locator('#tree .stamp').count();
+  await page.reload();
+  await page.locator('#files-button').click();
+  await page.locator('#tree button[data-path="Root/Section 1/renamed.txt"]').waitFor();
+  if (await page.locator('#wpm').inputValue() !== '150') throw new Error('Settings did not persist');
+  await page.locator('#tree button[data-path="Root/Section 1/renamed.txt"]').click();
+  await page.locator('#script').filter({ hasText: 'Edited script for practice.' }).waitFor();
+  const renamedVisible = await page.locator('#tree button[data-path="Root/Section 1/renamed.txt"]').count();
+  await page.locator('#speed-slider').fill('200');
+  const speed = await page.locator('#speed-value').inputValue();
+  await page.locator('#speed-value').fill('175');
+  await page.locator('#speed-value').dispatchEvent('input');
+  if (await page.locator('#speed-slider').inputValue() !== '175') throw new Error('Editable speed number did not update slider');
+  if (width === 390) await page.locator('#files-button').click();
+  await page.getByRole('button', { name: 'Delete file sample.txt' }).click();
+  await page.locator('#delete-confirm').click();
+  await page.locator('#delete-dialog').waitFor({ state: 'hidden' });
+  if (await page.locator('#tree button[data-path="sample.txt"]').count()) throw new Error('File delete failed');
+  await page.getByRole('button', { name: 'Delete folder Root' }).click();
+  await page.locator('#delete-confirm').click();
+  await page.locator('#delete-dialog').waitFor({ state: 'hidden' });
+  if (await page.locator('#tree summary').count()) throw new Error('Folder delete failed');
+  const overflow = await page.evaluate('document.documentElement.scrollWidth > innerWidth');
+  if (focusBefore !== 1 || focusAfter !== 1 || focusTextBefore !== focusTextAfter || !focusTextAfter.includes('Hello world,')) process.exitCode = 1;
+  console.log(JSON.stringify({ width, first, second, settingsVisible, folderVisible, folderLoaded, stampVisible, renamedVisible, speed, overflow }));
+  if (first !== 'Hello' || second === 'Hello' || !settingsVisible || overflow || folderLoaded !== 'Folder' || folderVisible.join(' ').indexOf('Part A') < 0 || !stampVisible || !renamedVisible || speed !== '200') process.exitCode = 1;
+  await page.close();
+}
+await browser.close();
