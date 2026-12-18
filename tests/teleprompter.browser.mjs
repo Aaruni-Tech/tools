@@ -8,6 +8,9 @@ for (const width of [390, 1440]) {
   if (await page.locator('.brand-logo[alt="Aaruni Tech"]').count() !== 1) throw new Error('Aaruni logo missing');
   if (await page.locator('[data-aaruni-footer="canonical"]').count() !== 1) throw new Error('Aaruni footer missing');
   await page.locator('#file').setInputFiles({ name: 'sample.txt', mimeType: 'text/plain', buffer: Buffer.from('Hello world, this is a test. Next sentence.') });
+  await page.locator('#settings-button').click();
+  await page.locator('#countdown-seconds').fill('0');
+  await page.locator('#close-settings').click();
   await page.evaluate(() => {
     window.__spoken = [];
     window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
@@ -46,6 +49,9 @@ for (const width of [390, 1440]) {
   await page.locator('#exit-reading').click();
   await page.locator('#settings-button').click();
   const settingsVisible = await page.locator('#period').isVisible();
+  await page.locator('#mirror').check();
+  if (!(await page.locator('.app').evaluate(el => el.classList.contains('mirror')))) throw new Error('Mirror mode failed');
+  await page.locator('#mirror').uncheck();
   await page.keyboard.press('Escape');
   await page.evaluate(() => {
     const item = new File(['Folder script.'], 'one.txt', { type: 'text/plain' });
