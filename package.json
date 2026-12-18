@@ -1,1 +1,1 @@
-{"name":"@aarunitech/tools","private":true,"type":"module","scripts":{"test":"node --test tests/teleprompter.test.mjs && node tests/teleprompter.browser.mjs"},"devDependencies":{"@playwright/test":"^1.58.0","wrangler":"^4.163.0"}}
+{"name":"@aarunitech/tools","private":true,"type":"module","scripts":{"test":"node --test tests/teleprompter.test.mjs && node tests/teleprompter.browser.mjs && node tests/teleprompter.pwa.mjs"},"devDependencies":{"@playwright/test":"^1.58.0","wrangler":"^4.163.0"}}
