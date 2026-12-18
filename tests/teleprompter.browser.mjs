@@ -1,4 +1,4 @@
-/* global DataTransfer, document, window */
+/* global DataTransfer, document, window, navigator */
 import { chromium } from '@playwright/test';
 const browser = await chromium.launch({ headless: true, args: ['--mute-audio'] });
 for (const width of [390, 1440]) {
@@ -18,6 +18,10 @@ for (const width of [390, 1440]) {
   await page.locator('.word').first().click();
   const spoken = await page.evaluate(() => window.__spoken[0]);
   if (spoken?.text !== 'Hello' || spoken.lang !== 'en-US' || spoken.voice !== 'US English') throw new Error('US pronunciation failed: '+JSON.stringify(spoken));
+  if (await page.locator('#current-file').getAttribute('aria-label') !== 'Copy filename sample.txt') throw new Error('Filename copy button missing');
+  await page.evaluate(() => { window.__copied = []; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async text => window.__copied.push(text) } }); });
+  await page.locator('#current-file').click();
+  if (await page.evaluate(() => window.__copied[0]) !== 'sample.txt') throw new Error('Filename copy failed');
   const first = await page.locator('.word.active').textContent();
   const focusBefore = await page.locator('.phrase.active').count();
   const focusTextBefore = await page.locator('.phrase.active').textContent();
@@ -54,6 +58,7 @@ for (const width of [390, 1440]) {
   await page.locator('#rename-input').fill('Section 1');
   await page.locator('#rename-form button[type=submit]').click();
   await page.locator('#rename-dialog').waitFor({ state: 'hidden' });
+  if (await page.locator('#current-file').getAttribute('aria-label') !== 'Copy filename renamed.txt') throw new Error('Renamed filename not shown in header');
   await page.getByRole('button', { name: 'Edit file renamed.txt' }).click();
   await page.locator('#edit-text').fill('Edited script for practice.');
   await page.locator('#edit-form button[type=submit]').click();
