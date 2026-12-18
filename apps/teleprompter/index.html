@@ -27,6 +27,7 @@
 
 .apps-link{display:block;margin-top:14px;color:#ffad79;font-size:13px}.speed-live{display:flex;align-items:center;gap:9px;min-height:44px;color:#ddd;font-size:13px}.speed-live input{width:220px;accent-color:#fe5f01;cursor:pointer}.speed-live #speed-value{width:62px;min-height:44px;padding:0 5px;border:1px solid #555;border-radius:9px;background:#1c1c1c;color:#fff;text-align:center;font-variant-numeric:tabular-nums}
 .brand-name{white-space:nowrap}.filename-button{max-width:min(32vw,310px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid #404040;border-radius:10px;background:#1c1c1c;color:#fff;padding:8px 12px;font-size:12px}.filename-button[hidden]{display:none}.filename-button:hover{background:#303030}.legal-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 20px;border-top:1px solid #292929;background:#0c0c0c;color:#aaa;font-size:11px}.legal-footer a{color:#ccc;text-decoration:none}.legal-footer a:hover{text-decoration:underline}@media(max-width:600px){.legal-footer{padding:6px 12px;font-size:10px}.brand-logo{width:28px;height:28px}.speed-live{grid-column:1/-1;grid-row:3;width:100%;justify-content:center}.speed-live input{flex:1;width:auto;max-width:260px}}
+.record-button[aria-pressed="true"]{border-color:#ef7777;background:#4c1717;color:#fff}.record-button[aria-pressed="true"]::before{content:"";width:9px;height:9px;margin-right:8px;border-radius:50%;background:#ff6969;box-shadow:0 0 0 5px #ff696928}.record-button:disabled{opacity:.5;cursor:not-allowed}@media(max-width:600px){.controls{grid-template-columns:repeat(3,minmax(0,1fr))}.controls .record-button{grid-column:3;grid-row:1}.app.reading .controls{grid-template-columns:repeat(4,minmax(0,1fr))}.app.reading .controls .record-button{grid-column:4}.controls .speed-live{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -41,7 +42,7 @@
 <label class="setting">Combined word time · × <input id="compound" type="number" min="1" max="5" step=".1" value="2"></label>
 <small>Account: fsm · Rupesh. Your scripts and settings sync after sign-in.</small><small>Sentence pause adds to full stop, question mark and exclamation mark. Combined words contain a hyphen or slash.</small><a class="apps-link" href="https://apps.aarunitech.com/">All apps ↗</a></section>
 <div class="workspace"><aside id="library" class="library" aria-label="TXT folder library" hidden><h2>TXT files</h2><div id="tree" class="tree"><p class="library-empty">Choose a folder to see its TXT files here.</p></div></aside><div id="resizer" class="resizer" role="separator" aria-label="Resize file library" aria-orientation="vertical"></div><div id="stage" class="stage"><div class="guide"></div><article id="script" class="script empty">Upload a TXT file to begin.<br><br>Your scripts sync to your Aaruni account.</article></div></div>
-<footer class="controls"><button id="exit-reading" class="btn exit-reading" type="button">✕ Exit</button><button id="restart" class="btn" type="button">↺ Restart</button><button id="play" class="btn primary" type="button">▶ Play</button><span id="status" class="status" aria-live="polite">Ready</span><label class="speed-live">Speed <input id="speed-slider" type="range" min="20" max="300" step="1" value="155" aria-label="Reading speed"><input id="speed-value" type="number" min="20" max="300" step="1" value="155" aria-label="Speed in words per minute"> WPM</label><span class="hint">Space to pause · Tap a word to hear US pronunciation</span></footer>
+<footer class="controls"><button id="exit-reading" class="btn exit-reading" type="button">✕ Exit</button><button id="restart" class="btn" type="button">↺ Restart</button><button id="play" class="btn primary" type="button">▶ Play</button><button id="record" class="btn record-button" type="button" aria-pressed="false" disabled>● Record</button><span id="status" class="status" aria-live="polite">Ready</span><label class="speed-live">Speed <input id="speed-slider" type="range" min="20" max="300" step="1" value="155" aria-label="Reading speed"><input id="speed-value" type="number" min="20" max="300" step="1" value="155" aria-label="Speed in words per minute"> WPM</label><span class="hint">Space to pause · Tap a word to hear US pronunciation</span></footer>
 <div class="legal-footer" data-aaruni-footer="canonical"><span>© 2026 Aaruni Tech™. All rights reserved.</span><a href="https://apps.aarunitech.com/">All apps ↗</a></div>
 </main>
 <dialog id="edit-dialog" class="edit-dialog"><form id="edit-form"><h2 id="edit-title">Edit TXT</h2><textarea id="edit-text" aria-label="TXT content"></textarea><div class="actions"><button id="edit-cancel" class="btn" type="button">Cancel</button><button class="btn primary" type="submit">Save changes</button></div></form></dialog>
@@ -52,10 +53,37 @@ const $=id=>document.getElementById(id);
 const stage=$('stage'),script=$('script'),file=$('file'),play=$('play'),restart=$('restart'),status=$('status'),settings=$('settings'),settingsButton=$('settings-button');
 const app=document.querySelector('.app'),resizer=$('resizer'),exitReading=$('exit-reading');
 const folder=$('folder'),filesButton=$('files-button'),library=$('library'),tree=$('tree'),speedSlider=$('speed-slider'),speedValue=$('speed-value');
+const record=$('record');let recorder=null,recordStream=null,recordChunks=[],recordName='';
 let libraryFiles=[],renameTarget=null,editPath=null,deletePath=null,deleteFolder=false,currentFilePath='';
 const currentFile=$('current-file');
-function setCurrentFile(path){currentFilePath=path;const name=path.split('/').at(-1)||'';currentFile.hidden=!name;currentFile.textContent=name?'⧉ '+name:'';currentFile.setAttribute('aria-label',name?'Copy filename '+name:'No file selected')}
+function setCurrentFile(path){currentFilePath=path;const name=path.split('/').at(-1)||'';currentFile.hidden=!name;currentFile.textContent=name?'⧉ '+name:'';currentFile.setAttribute('aria-label',name?'Copy filename '+name:'No file selected');record.disabled=!name&&recorder?.state!=='recording'}
 currentFile.addEventListener('click',async()=>{const name=currentFilePath.split('/').at(-1);if(!name)return;try{await navigator.clipboard.writeText(name);status.textContent='Copied '+name}catch{status.textContent='Could not copy filename'}});
+function releaseMicrophone(){recordStream?.getTracks().forEach(track=>track.stop());recordStream=null}
+function finishRecordingView(){stop();app.classList.remove('reading');if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{})}
+function recordingType(){return ['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'].find(type=>MediaRecorder.isTypeSupported(type))||''}
+function audioName(name,type){const stem=name.replace(/\.txt$/i,'');const extension=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm';return stem+'.'+extension}
+async function toggleRecording(){
+  if(recorder?.state==='recording'){record.disabled=true;recorder.stop();return}
+  if(!currentFilePath)return;
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){status.textContent='Microphone recording is unavailable here';return}
+  record.disabled=true;status.textContent='Connecting microphone…';recordName=currentFilePath.split('/').at(-1);
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});recordStream=stream;
+    const type=recordingType();const next=new MediaRecorder(stream,type?{mimeType:type,audioBitsPerSecond:192000}:{audioBitsPerSecond:192000});
+    recorder=next;recordChunks=[];
+    next.addEventListener('dataavailable',event=>{if(event.data?.size)recordChunks.push(event.data)});
+    next.addEventListener('stop',()=>{
+      releaseMicrophone();finishRecordingView();record.disabled=!currentFilePath;record.setAttribute('aria-pressed','false');record.textContent='● Record';
+      const mime=next.mimeType||type||'audio/webm';const blob=new Blob(recordChunks,{type:mime});recordChunks=[];
+      if(!blob.size){status.textContent='No audio was captured';return}
+      const name=audioName(recordName,mime);const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);status.textContent='Saved '+name;
+    },{once:true});
+    next.addEventListener('error',()=>{releaseMicrophone();finishRecordingView();record.disabled=!currentFilePath;record.setAttribute('aria-pressed','false');record.textContent='● Record';status.textContent='Recording failed'},{once:true});
+    next.start(1000);record.disabled=false;record.setAttribute('aria-pressed','true');record.textContent='■ Stop';if(words.length&&!running)toggle();status.textContent='Recording microphone';
+  }catch{releaseMicrophone();record.disabled=!currentFilePath;status.textContent='Allow microphone access to record'}
+}
+record.addEventListener('click',toggleRecording);
+window.addEventListener('beforeunload',event=>{if(recorder?.state==='recording'){event.preventDefault();event.returnValue=''}});
 function speakWord(word){if(!('speechSynthesis' in window)){status.textContent='Speech is unavailable in this browser';return}const text=word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'');if(!text)return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang='en-US';utterance.rate=.85;const voices=window.speechSynthesis.getVoices();utterance.voice=voices.find(voice=>voice.lang.toLowerCase()==='en-us'&&voice.localService)||voices.find(voice=>voice.lang.toLowerCase()==='en-us')||null;document.querySelectorAll('.word.speaking').forEach(node=>node.classList.remove('speaking'));const selected=words[index];selected?.classList.add('speaking');utterance.onend=utterance.onerror=()=>selected?.classList.remove('speaking');window.speechSynthesis.speak(utterance)}
 const renameDialog=$('rename-dialog'),renameInput=$('rename-input'),renameError=$('rename-error');
 const database=new Promise((resolve,reject)=>{const request=indexedDB.open('syllovo-teleprompter-library',1);request.onupgradeneeded=()=>request.result.createObjectStore('files',{keyPath:'path'});request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)});

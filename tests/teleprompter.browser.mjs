@@ -1,8 +1,9 @@
 /* global DataTransfer, document, window, navigator */
 import { chromium } from '@playwright/test';
-const browser = await chromium.launch({ headless: true, args: ['--mute-audio'] });
+import { stat } from 'node:fs/promises';
+const browser = await chromium.launch({ headless: true, args: ['--mute-audio', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
 for (const width of [390, 1440]) {
-  const page = await browser.newPage({ viewport: { width, height: 844 } });
+  const page = await browser.newPage({ viewport: { width, height: 844 }, acceptDownloads: true });
   await page.goto(new URL('../apps/teleprompter/index.html', import.meta.url).href);
   if (await page.locator('.brand-logo[alt="Aaruni Tech"]').count() !== 1) throw new Error('Aaruni logo missing');
   if (await page.locator('[data-aaruni-footer="canonical"]').count() !== 1) throw new Error('Aaruni footer missing');
@@ -22,6 +23,17 @@ for (const width of [390, 1440]) {
   await page.evaluate(() => { window.__copied = []; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async text => window.__copied.push(text) } }); });
   await page.locator('#current-file').click();
   if (await page.evaluate(() => window.__copied[0]) !== 'sample.txt') throw new Error('Filename copy failed');
+  await page.locator('#record').click();
+  await page.locator('#record[aria-pressed="true"]').waitFor();
+  if (!(await page.locator('.app').evaluate(el => el.classList.contains('reading')))) throw new Error('Recording did not start teleprompter playback');
+  await page.waitForTimeout(300);
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#record').click();
+  const download = await downloadPromise;
+  if (!/^sample\.(m4a|webm|ogg)$/.test(download.suggestedFilename())) throw new Error('Recording filename mismatch: '+download.suggestedFilename());
+  if ((await stat(await download.path())).size < 100) throw new Error('Recording was empty');
+  await page.locator('#record[aria-pressed="false"]').waitFor();
+  await page.locator('#restart').click();
   const first = await page.locator('.word.active').textContent();
   const focusBefore = await page.locator('.phrase.active').count();
   const focusTextBefore = await page.locator('.phrase.active').textContent();
