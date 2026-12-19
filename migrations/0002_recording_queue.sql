@@ -1,0 +1,2 @@
+ALTER TABLE teleprompter_files ADD COLUMN script_number INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE teleprompter_files ADD COLUMN recorded INTEGER NOT NULL DEFAULT 0;

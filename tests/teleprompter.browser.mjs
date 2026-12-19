@@ -1,6 +1,7 @@
 /* global DataTransfer, document, window, navigator */
 import { chromium } from '@playwright/test';
 import { stat } from 'node:fs/promises';
+/* Regression: [REQ-V3-487] recording queue */
 const browser = await chromium.launch({ headless: true, args: ['--mute-audio', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
 for (const width of [320, 390, 600, 768, 1024, 1440]) {
   const page = await browser.newPage({ viewport: { width, height: 844 }, acceptDownloads: true });
@@ -81,6 +82,20 @@ for (const width of [320, 390, 600, 768, 1024, 1440]) {
   await page.locator('#rename-form button[type=submit]').click();
   await page.locator('#rename-dialog').waitFor({ state: 'hidden' });
   if (await page.locator('#current-file').getAttribute('aria-label') !== 'Copy filename renamed.txt') throw new Error('Renamed filename not shown in header');
+  await page.getByRole('button', { name: 'Actions for file renamed.txt' }).click();
+  const queuedScript = page.locator('#tree button[data-path="Root/Section 1/renamed.txt"]');
+  const numberLabel = await queuedScript.textContent();
+  if (!/^\d+ · renamed\.txt$/.test(numberLabel)) throw new Error('Missing stable queue number');
+  await page.getByRole('menuitem', { name: 'Mark recorded', exact: true }).click();
+  await page.getByRole('heading', { name: 'Recorded (1)', exact: true }).waitFor();
+  await page.reload();
+  await page.locator('#files-button').click();
+  await page.getByRole('heading', { name: 'Recorded (1)', exact: true }).waitFor();
+  if (await queuedScript.textContent() !== numberLabel) throw new Error('Queue number changed after reload');
+  await page.locator('#file-sort').selectOption('name');
+  await page.getByRole('button', { name: 'Actions for file renamed.txt' }).click();
+  await page.getByRole('menuitem', { name: 'Mark as to record', exact: true }).click();
+  await page.getByRole('heading', { name: 'To record (2)', exact: true }).waitFor();
   await page.getByRole('button', { name: 'Actions for file renamed.txt' }).click();
   await page.getByRole('menuitem', { name: 'Edit text' }).click();
   await page.locator('#edit-text').fill('Edited script for practice.');

@@ -48,7 +48,7 @@
 <label class="setting">Sentence pause · sec <input id="sentence" type="number" min="0" max="10" step=".1" value=".5"></label>
 <label class="setting">Combined word time · × <input id="compound" type="number" min="1" max="5" step=".1" value="2"></label><label class="setting switch-setting"><input id="mirror" type="checkbox"> Mirror text</label><label class="setting">Start countdown · sec <input id="countdown-seconds" type="number" min="0" max="10" step="1" value="3"></label>
 <small>Account: fsm · Rupesh. Your scripts and settings sync after sign-in.</small><small>Sentence pause adds to full stop, question mark and exclamation mark. Combined words contain a hyphen or slash.</small><small>iPhone: Share → Add to Home Screen. Android: browser menu → Install app.</small><a class="apps-link" href="https://apps.aarunitech.com/">All apps ↗</a></section>
-<div class="workspace"><aside id="library" class="library" aria-label="TXT folder library" hidden><h2>TXT files</h2><div class="recent-scripts"><h3>Recent scripts</h3><input id="script-search" type="search" placeholder="Search your scripts" aria-label="Search scripts"><div id="recent-results" class="recent-results"></div></div><div id="tree" class="tree"><p class="library-empty">Choose a folder to see its TXT files here.</p></div></aside><div id="resizer" class="resizer" role="separator" aria-label="Resize file library" aria-orientation="vertical"></div><div id="stage" class="stage"><div class="guide" title="Tap to pause or resume"></div><article id="script" class="script empty">Upload a TXT file to begin.<br><br>Your scripts sync to your Aaruni account.</article></div></div>
+<div class="workspace"><aside id="library" class="library" aria-label="TXT folder library" hidden><h2>TXT files</h2><div class="recent-scripts"><h3>Recent scripts</h3><input id="script-search" type="search" placeholder="Search your scripts" aria-label="Search scripts"><div id="recent-results" class="recent-results"></div></div><label for="file-sort">Sort by</label> <select id="file-sort"><option value="number">File number</option><option value="name">File name</option><option value="newest">Newest upload</option></select><div id="tree" class="tree"><p class="library-empty">Choose a folder to see its TXT files here.</p></div></aside><div id="resizer" class="resizer" role="separator" aria-label="Resize file library" aria-orientation="vertical"></div><div id="stage" class="stage"><div class="guide" title="Tap to pause or resume"></div><article id="script" class="script empty">Upload a TXT file to begin.<br><br>Your scripts sync to your Aaruni account.</article></div></div>
 <footer class="controls"><button id="exit-reading" class="btn exit-reading" type="button">✕ Exit</button><button id="restart" class="btn" type="button">↺ Restart</button><button id="play" class="btn primary" type="button">▶ Play</button><button id="record" class="btn record-button" type="button" aria-pressed="false" disabled>● Record</button><span id="status" class="status" aria-live="polite">Ready</span><label class="speed-live">Speed <input id="speed-slider" type="range" min="20" max="300" step="1" value="140" aria-label="Reading speed"><input id="speed-value" type="number" min="20" max="300" step="1" value="140" aria-label="Speed in words per minute"> WPM</label><span id="connection-state" class="connection-state" data-state="online" aria-live="polite"></span><span class="hint">Space to pause · Tap the reading line to pause · Tap a word for US pronunciation</span></footer>
 <div id="countdown" class="countdown" aria-live="assertive" hidden></div>
 <div class="legal-footer" data-aaruni-footer="canonical"><span>© 2026 Aaruni Tech™. All rights reserved.</span><a href="https://apps.aarunitech.com/">All apps ↗</a></div>
@@ -104,17 +104,102 @@ window.addEventListener('beforeunload',event=>{if(recorder?.state==='recording')
 function speakWord(word){if(!('speechSynthesis' in window)){status.textContent='Speech is unavailable in this browser';return}const text=word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'');if(!text)return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang='en-US';utterance.rate=.85;const voices=window.speechSynthesis.getVoices();utterance.voice=voices.find(voice=>voice.lang.toLowerCase()==='en-us'&&voice.localService)||voices.find(voice=>voice.lang.toLowerCase()==='en-us')||null;document.querySelectorAll('.word.speaking').forEach(node=>node.classList.remove('speaking'));const selected=words[index];selected?.classList.add('speaking');utterance.onend=utterance.onerror=()=>selected?.classList.remove('speaking');window.speechSynthesis.speak(utterance)}
 const renameDialog=$('rename-dialog'),renameInput=$('rename-input'),renameError=$('rename-error');
 const database=new Promise((resolve,reject)=>{const request=indexedDB.open('syllovo-teleprompter-library',1);request.onupgradeneeded=()=>request.result.createObjectStore('files',{keyPath:'path'});request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)});
+const fileSort=$('file-sort');
+const scriptNames=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
+function numberScripts(entries){
+  const used=new Set();
+  let next=entries.reduce((max,entry)=>Math.max(max,entry.number||0),0);
+  return entries.map(entry=>{
+    if(entry.number&&!used.has(entry.number)){
+      used.add(entry.number);
+      return entry;
+    }
+    return {...entry,number:++next};
+  });
+}
+function compareScripts(a,b){
+  if(fileSort.value==='name')return scriptNames.compare(a.path.split('/').at(-1),b.path.split('/').at(-1))||a.number-b.number;
+  if(fileSort.value==='newest')return b.uploadedAt-a.uploadedAt||a.number-b.number;
+  return a.number-b.number;
+}
+function importScripts(entries){
+  const byPath=new Map(libraryFiles.map(item=>[item.path,item]));
+  for(const entry of entries){
+    const prior=byPath.get(entry.path);
+    byPath.set(entry.path,{...entry,number:prior?.number,recorded:prior?.text===entry.text&&prior.recorded===true});
+  }
+  libraryFiles=numberScripts([...byPath.values()]);
+}
+fileSort.addEventListener('change',renderFolder);
 const cloudEnabled=location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname);
 async function writeLocalLibrary(){const db=await database;await new Promise((resolve,reject)=>{const transaction=db.transaction('files','readwrite');const store=transaction.objectStore('files');store.clear();for(const item of libraryFiles)store.put(item);transaction.oncomplete=resolve;transaction.onerror=()=>reject(transaction.error)})}
 async function saveLibrary(){await writeLocalLibrary();localStorage.setItem('teleprompter-cloud-dirty','1');try{await saveCloud()}catch{status.textContent='Saved on this device; sync pending'}}
 function settingsSnapshot(){return Object.fromEntries(Object.entries(fields).map(([key,field])=>[key,field.value]))}
 async function saveCloud(){if(!cloudEnabled)return;const response=await fetch('/api/library',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({files:libraryFiles,settings:settingsSnapshot()})});if(!response.ok)throw new Error('Cloud save failed');localStorage.removeItem('teleprompter-cloud-dirty')}
-async function restoreLibrary(){try{const db=await database;libraryFiles=await new Promise((resolve,reject)=>{const request=db.transaction('files').objectStore('files').getAll();request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)});if(cloudEnabled){const response=await fetch('/api/library',{cache:'no-store'});if(response.ok){const cloud=await response.json();const migrated=localStorage.getItem('teleprompter-cloud-migrated')==='1';const dirty=localStorage.getItem('teleprompter-cloud-dirty')==='1';if(dirty){await saveCloud()}else if(!migrated&&libraryFiles.length){const merged=new Map((cloud.files||[]).map(item=>[item.path,item]));for(const item of libraryFiles){const existing=merged.get(item.path);if(!existing||item.uploadedAt>existing.uploadedAt)merged.set(item.path,item)}libraryFiles=[...merged.values()];await saveCloud()}else{libraryFiles=cloud.files;for(const [key,value] of Object.entries(cloud.settings||{})){if(fields[key]){fields[key].value=value;localStorage.setItem('teleprompter-setting-'+key,value)}}speedSlider.value=fields.wpm.value;speedValue.value=fields.wpm.value;script.style.fontSize=fields.size.value+'px'}await writeLocalLibrary();localStorage.setItem('teleprompter-cloud-migrated','1')}else status.textContent='Sign in to load your library'}}catch{status.textContent='Offline · your saved scripts are available'}finally{if(libraryFiles.length)renderFolder()}}
+function applyCloudSettings(values){
+  for(const [key,value] of Object.entries(values||{})){
+    if(fields[key]){
+      fields[key].value=value;
+      localStorage.setItem('teleprompter-setting-'+key,value);
+    }
+  }
+  speedSlider.value=fields.wpm.value;
+  speedValue.value=fields.wpm.value;
+  script.style.fontSize=fields.size.value+'px';
+}
+async function restoreLibrary(){
+  try{
+    const db=await database;
+    const local=await new Promise((resolve,reject)=>{
+      const request=db.transaction('files').objectStore('files').getAll();
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error);
+    });
+    libraryFiles=numberScripts(local.sort((a,b)=>a.uploadedAt-b.uploadedAt||scriptNames.compare(a.path,b.path)));
+    if(!cloudEnabled)return;
+    const response=await fetch('/api/library',{cache:'no-store'});
+    if(!response.ok){
+      status.textContent='Sign in to load your library';
+      return;
+    }
+    const cloud=await response.json();
+    const originals=new Map(cloud.files.map(item=>[item.path,item]));
+    const merged=new Map(originals);
+    const firstCloudSync=localStorage.getItem('teleprompter-cloud-migrated')!=='1';
+    const firstQueueSync=localStorage.getItem('teleprompter-queue-migrated')!=='1';
+    if(localStorage.getItem('teleprompter-cloud-dirty')==='1'){
+      await saveCloud();
+    }else{
+      for(const item of local){
+        const remote=merged.get(item.path);
+        if(firstCloudSync&&(!remote||item.uploadedAt>remote.uploadedAt)){
+          merged.set(item.path,item);
+        }else if(firstQueueSync&&item.number){
+          if(!remote)merged.set(item.path,item);
+          else if(!remote.number&&remote.text===item.text)merged.set(item.path,{...remote,number:item.number,recorded:item.recorded===true});
+        }
+      }
+      libraryFiles=numberScripts([...merged.values()].sort((a,b)=>a.uploadedAt-b.uploadedAt||scriptNames.compare(a.path,b.path)));
+      if(!firstCloudSync||!local.length)applyCloudSettings(cloud.settings);
+      if(libraryFiles.some(item=>originals.get(item.path)!==item))await saveLibrary();
+    }
+    await writeLocalLibrary();
+    localStorage.setItem('teleprompter-cloud-migrated','1');
+    localStorage.setItem('teleprompter-queue-migrated','1');
+  }catch{
+    status.textContent='Offline · your saved scripts are available';
+  }finally{
+    if(libraryFiles.length){
+      await writeLocalLibrary().catch(()=>{});
+      renderFolder();
+    }
+  }
+}
 window.addEventListener('online',()=>{if(localStorage.getItem('teleprompter-cloud-dirty')==='1')saveCloud().then(()=>{status.textContent='Library synced';updateConnection()}).catch(()=>{})});
 restoreLibrary();
 const editDialog=$('edit-dialog'),deleteDialog=$('delete-dialog');
 $('edit-cancel').addEventListener('click',()=>editDialog.close());
-$('edit-form').addEventListener('submit',async event=>{event.preventDefault();const item=libraryFiles.find(entry=>entry.path===editPath);if(!item)return;item.text=$('edit-text').value;try{await saveLibrary();loadText(item.text);editDialog.close();status.textContent='Changes saved'}catch{status.textContent='Could not sync changes'}});
+$('edit-form').addEventListener('submit',async event=>{event.preventDefault();const item=libraryFiles.find(entry=>entry.path===editPath);if(!item)return;const previous={text:item.text,recorded:item.recorded};item.text=$('edit-text').value;if(item.text!==previous.text)item.recorded=false;try{await saveLibrary();renderFolder();loadText(item.text);editDialog.close();status.textContent='Changes saved'}catch{Object.assign(item,previous);status.textContent='Could not sync changes'}});
 $('delete-cancel').addEventListener('click',()=>deleteDialog.close());
 $('delete-confirm').addEventListener('click',async()=>{const before=libraryFiles;libraryFiles=libraryFiles.filter(entry=>deleteFolder?!entry.path.startsWith(deletePath+'/'):entry.path!==deletePath);try{await saveLibrary();renderFolder();loadText('');setCurrentFile('');script.textContent='Choose a TXT file to begin.';deleteDialog.close();status.textContent='Deleted'}catch{libraryFiles=before;status.textContent='Could not sync deletion'}});
 
@@ -145,8 +230,14 @@ async function copyFilename(name){try{await navigator.clipboard.writeText(name);
 function renderFolder(){
   closeMenus();tree.replaceChildren();
   if(!libraryFiles.length){const empty=document.createElement('p');empty.className='library-empty';empty.textContent='Choose a folder to see its TXT files here.';tree.append(empty);return}
+  for(const recorded of [false,true]){
+    const entries=libraryFiles.filter(entry=>Boolean(entry.recorded)===recorded);
+    if(!entries.length)continue;
+    const heading=document.createElement('h3');
+    heading.textContent=(recorded?'Recorded':'To record')+' ('+entries.length+')';
+    tree.append(heading);
   const root={folders:new Map(),files:[],uploadedAt:0,path:''};
-  for(const entry of libraryFiles){const parts=entry.path.split('/');let node=root,current='';for(const part of parts.slice(0,-1)){current=current?current+'/'+part:part;if(!node.folders.has(part))node.folders.set(part,{folders:new Map(),files:[],uploadedAt:0,path:current});node=node.folders.get(part);node.uploadedAt=Math.max(node.uploadedAt,entry.uploadedAt)}node.files.push({name:parts.at(-1),entry})}
+  for(const entry of entries){const parts=entry.path.split('/');let node=root,current='';for(const part of parts.slice(0,-1)){current=current?current+'/'+part:part;if(!node.folders.has(part))node.folders.set(part,{folders:new Map(),files:[],uploadedAt:0,path:current});node=node.folders.get(part);node.uploadedAt=Math.max(node.uploadedAt,entry.uploadedAt)}node.files.push({name:parts.at(-1),entry})}
   function addBranch(parent,node){
     for(const [name,child] of [...node.folders].sort((a,b)=>a[0].localeCompare(b[0]))){
       const details=document.createElement('details');details.open=true;const summary=document.createElement('summary');const row=document.createElement('span');row.className='row';const label=document.createElement('span');label.textContent='📁 '+name;
@@ -156,9 +247,19 @@ function renderFolder(){
       ]);
       row.append(label,menu);summary.append(row);details.append(summary);const stamp=document.createElement('small');stamp.className='stamp';stamp.textContent='Uploaded '+timestamp(child.uploadedAt);details.append(stamp);addBranch(details,child);parent.append(details)
     }
-    for(const item of node.files.sort((a,b)=>a.name.localeCompare(b.name))){
-      const row=document.createElement('div');row.className='row';const button=document.createElement('button');button.type='button';button.className='file-select';button.textContent='📄 '+item.name;button.dataset.path=item.entry.path;button.addEventListener('click',()=>{setCurrentFile(item.entry.path);loadText(item.entry.text);tree.querySelectorAll('button.selected').forEach(x=>x.classList.remove('selected'));button.classList.add('selected');if(innerWidth<=600){library.hidden=true;filesButton.setAttribute('aria-expanded','false')}});
+    for(const item of node.files.sort((a,b)=>compareScripts(a.entry,b.entry))){
+      const row=document.createElement('div');row.className='row';const button=document.createElement('button');button.type='button';button.className='file-select';button.textContent=String(item.entry.number).padStart(2,'0')+' · '+item.name;button.dataset.path=item.entry.path;button.addEventListener('click',()=>{setCurrentFile(item.entry.path);loadText(item.entry.text);tree.querySelectorAll('button.selected').forEach(x=>x.classList.remove('selected'));button.classList.add('selected');if(innerWidth<=600){library.hidden=true;filesButton.setAttribute('aria-expanded','false')}});
       const menu=makeMenu('file '+item.name,[
+        {label:recorded?'Mark as to record':'Mark recorded',run:async()=>{
+          item.entry.recorded=!recorded;
+          try{
+            await saveLibrary();
+            renderFolder();
+          }catch{
+            item.entry.recorded=recorded;
+            status.textContent='Could not save recording status';
+          }
+        }},
         {label:'Copy filename',run:()=>copyFilename(item.name)},
         {label:'Edit text',run:()=>{editPath=item.entry.path;$('edit-title').textContent='Edit '+item.name;$('edit-text').value=item.entry.text;editDialog.showModal()}},
         {label:'Rename file',run:()=>askRename(item.entry.path,false,item.name)},
@@ -167,14 +268,15 @@ function renderFolder(){
       row.append(button,menu);parent.append(row);const stamp=document.createElement('small');stamp.className='stamp';stamp.textContent='Uploaded '+timestamp(item.entry.uploadedAt);parent.append(stamp)
     }
   }
-  addBranch(tree,root)
+  addBranch(tree,root);
+  }
   renderRecents()
 }
 function renderRecents(){recentResults.replaceChildren();const query=searchInput.value.trim().toLowerCase();const matches=[...libraryFiles].sort((a,b)=>b.uploadedAt-a.uploadedAt).filter(item=>!query||item.path.toLowerCase().includes(query)).slice(0,30);if(!matches.length){const empty=document.createElement('p');empty.className='muted';empty.textContent=query?'No matching scripts':'Your recently uploaded scripts will show here.';recentResults.append(empty);return}for(const item of matches){const button=document.createElement('button');button.type='button';button.textContent='📄 '+item.path;button.title='Open '+item.path;button.addEventListener('click',()=>{setCurrentFile(item.path);loadText(item.text);library.hidden=true;filesButton.setAttribute('aria-expanded','false')});recentResults.append(button)}}
 searchInput.addEventListener('input',renderRecents);
-folder.addEventListener('change',async()=>{const files=Array.from(folder.files||[]).filter(x=>x.name.toLowerCase().endsWith('.txt'));const uploadedAt=Date.now();try{const imported=await Promise.all(files.map(async file=>({path:file.webkitRelativePath||file.name,text:await file.text(),uploadedAt})));const byPath=new Map(libraryFiles.map(item=>[item.path,item]));for(const entry of imported)byPath.set(entry.path,entry);libraryFiles=[...byPath.values()];await saveLibrary();renderFolder();library.hidden=false;filesButton.setAttribute('aria-expanded','true');status.textContent=files.length?String(files.length)+' TXT files added':'No TXT files'}catch{status.textContent='Could not save folder'}folder.value=''});
+folder.addEventListener('change',async()=>{const files=Array.from(folder.files||[]).filter(x=>x.name.toLowerCase().endsWith('.txt'));const uploadedAt=Date.now();try{const imported=await Promise.all(files.map(async file=>({path:file.webkitRelativePath||file.name,text:await file.text(),uploadedAt})));importScripts(imported);await saveLibrary();renderFolder();library.hidden=false;filesButton.setAttribute('aria-expanded','true');status.textContent=files.length?String(files.length)+' TXT files added':'No TXT files'}catch{status.textContent='Could not save folder'}folder.value=''});
 filesButton.addEventListener('click',()=>{library.hidden=!library.hidden;filesButton.setAttribute('aria-expanded',String(!library.hidden));if(!library.hidden)renderRecents()});
-file.addEventListener('change',async()=>{const selected=file.files?.[0];if(!selected)return;if(!selected.name.toLowerCase().endsWith('.txt')&&selected.type!=='text/plain'){status.textContent='TXT only';return}try{const text=await selected.text();setCurrentFile(selected.name);loadText(text);const entry={path:selected.name,text,uploadedAt:Date.now()};libraryFiles=libraryFiles.filter(x=>x.path!==entry.path);libraryFiles.push(entry);await saveLibrary();renderFolder()}catch{status.textContent='Could not read file'}file.value=''});
+file.addEventListener('change',async()=>{const selected=file.files?.[0];if(!selected)return;if(!selected.name.toLowerCase().endsWith('.txt')&&selected.type!=='text/plain'){status.textContent='TXT only';return}try{const text=await selected.text();setCurrentFile(selected.name);loadText(text);const entry={path:selected.name,text,uploadedAt:Date.now()};importScripts([entry]);await saveLibrary();renderFolder()}catch{status.textContent='Could not read file'}file.value=''});
 play.addEventListener('click',startWithCountdown);
 script.addEventListener('click',event=>{if(event.target.closest('.word'))return;if(words.length)toggle()});
 document.querySelector('.guide').addEventListener('click',()=>{if(words.length)toggle()});
