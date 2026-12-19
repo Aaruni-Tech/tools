@@ -1,4 +1,4 @@
-const CACHE='aaruni-teleprompter-v3';
+const CACHE='aaruni-teleprompter-v4';
 const SHELL=['/','/favicon.svg','/aaruni-logo.svg','/manifest.webmanifest','/icon-192.png','/icon-512.png','/brand/tokens.css','/brand/aaruni-base.css','/brand/sticky-sheet.css'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()))});

@@ -35,6 +35,7 @@
 .install-action{width:100%;margin-top:14px}.install-dialog p{color:#ccc;line-height:1.5}.install-dialog .actions{display:flex;justify-content:flex-end;margin-top:18px}
 .recent-scripts{margin:10px 0 14px}.recent-scripts h3{font-size:13px;margin:0 0 6px}.recent-scripts input{width:100%;min-height:44px;padding:8px 12px;border:1px solid #444;border-radius:10px;background:#1b1b1b;color:#fff}.recent-results{max-height:32vh;overflow:auto}.recent-results button{display:block;width:100%;min-height:44px;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:#ddd;text-align:left;overflow-wrap:anywhere}.recent-results button:hover{background:#303030}.recent-results .muted{color:#888;font-size:12px}.switch-setting{justify-content:flex-start}.switch-setting input{width:22px;min-height:22px;accent-color:#fe5f01}.app.mirror .script{transform:scaleX(-1)}.countdown{position:fixed;z-index:20;inset:0;display:grid;place-items:center;background:#080808eF;color:#fff;font-size:clamp(96px,25vw,220px);font-weight:800}.countdown[hidden]{display:none}.guide{cursor:pointer;touch-action:manipulation}.connection-state{font-size:11px;color:#aaa}.connection-state[data-state="offline"],.connection-state[data-state="pending"]{color:#ffc088}
 @media(max-width:600px){.app:not(.reading) .top-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.app:not(.reading) .top-actions>*{width:100%;min-width:0;margin:0}.app:not(.reading) .top-actions .btn,.app:not(.reading) .top-actions .file span{width:100%;min-height:46px;padding:0 6px;font-size:12px}.app:not(.reading) .controls{grid-template-columns:1fr 1.35fr 1fr}.app:not(.reading) .controls #restart{grid-column:1;grid-row:1}.app:not(.reading) .controls #play{grid-column:2;grid-row:1;min-height:50px}.app:not(.reading) .controls .record-button{grid-column:3;grid-row:1;min-height:50px}.app:not(.reading) .controls .status{grid-column:1/-1;grid-row:2}.app:not(.reading) .controls .speed-live{grid-column:1/-1;grid-row:3}.app:not(.reading) .legal-footer{padding-bottom:max(8px,env(safe-area-inset-bottom))}.app.reading .top{display:none}.app.reading .controls{grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:max(12px,env(safe-area-inset-bottom))}.app.reading .controls #exit-reading{grid-column:1;grid-row:1}.app.reading .controls #restart{grid-column:2;grid-row:1}.app.reading .controls #play{grid-column:3;grid-row:1}.app.reading .controls .record-button{grid-column:4;grid-row:1}.app.reading .controls .status{grid-row:2}.app.reading .controls .speed-live{grid-row:3}}
+.queue-sort{display:flex;align-items:center;gap:10px}.queue-sort select{min-height:44px;min-width:0;border:1px solid #555;border-radius:9px;background:#1c1c1c;color:#fff;padding:0 8px}
 </style>
 </head>
 <body>
@@ -46,9 +47,9 @@
 <label class="setting">Full stop pause · sec <input id="period" type="number" min="0" max="10" step=".1" value="1"></label>
 <label class="setting">Comma pause · sec <input id="comma" type="number" min="0" max="10" step=".1" value=".5"></label>
 <label class="setting">Sentence pause · sec <input id="sentence" type="number" min="0" max="10" step=".1" value=".5"></label>
-<label class="setting">Combined word time · × <input id="compound" type="number" min="1" max="5" step=".1" value="2"></label><label class="setting switch-setting"><input id="mirror" type="checkbox"> Mirror text</label><label class="setting">Start countdown · sec <input id="countdown-seconds" type="number" min="0" max="10" step="1" value="3"></label>
+<label class="setting">Combined word time · × <input id="compound" type="number" min="1" max="5" step=".1" value="2"></label><label class="setting switch-setting"><input id="mirror" type="checkbox"> Mirror text</label><label class="setting switch-setting"><input id="mute-word-speech" type="checkbox"> Mute word pronunciation</label><label class="setting">Start countdown · sec <input id="countdown-seconds" type="number" min="0" max="10" step="1" value="3"></label>
 <small>Account: fsm · Rupesh. Your scripts and settings sync after sign-in.</small><small>Sentence pause adds to full stop, question mark and exclamation mark. Combined words contain a hyphen or slash.</small><small>iPhone: Share → Add to Home Screen. Android: browser menu → Install app.</small><a class="apps-link" href="https://apps.aarunitech.com/">All apps ↗</a></section>
-<div class="workspace"><aside id="library" class="library" aria-label="TXT folder library" hidden><h2>TXT files</h2><div class="recent-scripts"><h3>Recent scripts</h3><input id="script-search" type="search" placeholder="Search your scripts" aria-label="Search scripts"><div id="recent-results" class="recent-results"></div></div><label for="file-sort">Sort by</label> <select id="file-sort"><option value="number">File number</option><option value="name">File name</option><option value="newest">Newest upload</option></select><div id="tree" class="tree"><p class="library-empty">Choose a folder to see its TXT files here.</p></div></aside><div id="resizer" class="resizer" role="separator" aria-label="Resize file library" aria-orientation="vertical"></div><div id="stage" class="stage"><div class="guide" title="Tap to pause or resume"></div><article id="script" class="script empty">Upload a TXT file to begin.<br><br>Your scripts sync to your Aaruni account.</article></div></div>
+<div class="workspace"><aside id="library" class="library" aria-label="TXT folder library" hidden><h2>TXT files</h2><div class="recent-scripts"><h3>Recent scripts</h3><input id="script-search" type="search" placeholder="Search your scripts" aria-label="Search scripts"><div id="recent-results" class="recent-results"></div></div><div class="queue-sort"><label for="file-sort">Sort by</label><select id="file-sort"><option value="number">File number</option><option value="name">File name</option><option value="newest">Newest upload</option><option value="folders">Folder view</option></select></div><div id="tree" class="tree"><p class="library-empty">Choose a folder to see its TXT files here.</p></div></aside><div id="resizer" class="resizer" role="separator" aria-label="Resize file library" aria-orientation="vertical"></div><div id="stage" class="stage"><div class="guide" title="Tap to pause or resume"></div><article id="script" class="script empty">Upload a TXT file to begin.<br><br>Your scripts sync to your Aaruni account.</article></div></div>
 <footer class="controls"><button id="exit-reading" class="btn exit-reading" type="button">✕ Exit</button><button id="restart" class="btn" type="button">↺ Restart</button><button id="play" class="btn primary" type="button">▶ Play</button><button id="record" class="btn record-button" type="button" aria-pressed="false" disabled>● Record</button><span id="status" class="status" aria-live="polite">Ready</span><label class="speed-live">Speed <input id="speed-slider" type="range" min="20" max="300" step="1" value="140" aria-label="Reading speed"><input id="speed-value" type="number" min="20" max="300" step="1" value="140" aria-label="Speed in words per minute"> WPM</label><span id="connection-state" class="connection-state" data-state="online" aria-live="polite"></span><span class="hint">Space to pause · Tap the reading line to pause · Tap a word for US pronunciation</span></footer>
 <div id="countdown" class="countdown" aria-live="assertive" hidden></div>
 <div class="legal-footer" data-aaruni-footer="canonical"><span>© 2026 Aaruni Tech™. All rights reserved.</span><a href="https://apps.aarunitech.com/">All apps ↗</a></div>
@@ -101,10 +102,25 @@ async function toggleRecording(){
 }
 record.addEventListener('click',toggleRecording);
 window.addEventListener('beforeunload',event=>{if(recorder?.state==='recording'){event.preventDefault();event.returnValue=''}});
-function speakWord(word){if(!('speechSynthesis' in window)){status.textContent='Speech is unavailable in this browser';return}const text=word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'');if(!text)return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang='en-US';utterance.rate=.85;const voices=window.speechSynthesis.getVoices();utterance.voice=voices.find(voice=>voice.lang.toLowerCase()==='en-us'&&voice.localService)||voices.find(voice=>voice.lang.toLowerCase()==='en-us')||null;document.querySelectorAll('.word.speaking').forEach(node=>node.classList.remove('speaking'));const selected=words[index];selected?.classList.add('speaking');utterance.onend=utterance.onerror=()=>selected?.classList.remove('speaking');window.speechSynthesis.speak(utterance)}
+function speakWord(word){if(muteWordSpeech.checked)return;if(!('speechSynthesis' in window)){status.textContent='Speech is unavailable in this browser';return}const text=word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'');if(!text)return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang='en-US';utterance.rate=.85;const voices=window.speechSynthesis.getVoices();utterance.voice=voices.find(voice=>voice.lang.toLowerCase()==='en-us'&&voice.localService)||voices.find(voice=>voice.lang.toLowerCase()==='en-us')||null;document.querySelectorAll('.word.speaking').forEach(node=>node.classList.remove('speaking'));const selected=words[index];selected?.classList.add('speaking');utterance.onend=utterance.onerror=()=>selected?.classList.remove('speaking');window.speechSynthesis.speak(utterance)}
 const renameDialog=$('rename-dialog'),renameInput=$('rename-input'),renameError=$('rename-error');
 const database=new Promise((resolve,reject)=>{const request=indexedDB.open('syllovo-teleprompter-library',1);request.onupgradeneeded=()=>request.result.createObjectStore('files',{keyPath:'path'});request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)});
 const fileSort=$('file-sort');
+const muteWordSpeech=$('mute-word-speech');
+const storedSort=localStorage.getItem('teleprompter-sort');
+if(Array.from(fileSort.options).some(option=>option.value===storedSort))fileSort.value=storedSort;
+muteWordSpeech.checked=localStorage.getItem('teleprompter-mute-word-speech')==='1';
+function updateWordLabels(){
+  for(const word of words)word.setAttribute('aria-label',(muteWordSpeech.checked?'Go to ':'Hear ')+word.textContent+(muteWordSpeech.checked?'':' in US English'));
+}
+muteWordSpeech.addEventListener('change',()=>{
+  localStorage.setItem('teleprompter-mute-word-speech',muteWordSpeech.checked?'1':'0');
+  if(muteWordSpeech.checked){
+    window.speechSynthesis?.cancel();
+    script.querySelector('.word.speaking')?.classList.remove('speaking');
+  }
+  updateWordLabels();
+});
 const scriptNames=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
 function numberScripts(entries){
   const used=new Set();
@@ -130,12 +146,37 @@ function importScripts(entries){
   }
   libraryFiles=numberScripts([...byPath.values()]);
 }
-fileSort.addEventListener('change',renderFolder);
+fileSort.addEventListener('change',()=>{localStorage.setItem('teleprompter-sort',fileSort.value);renderFolder()});
 const cloudEnabled=location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname);
 async function writeLocalLibrary(){const db=await database;await new Promise((resolve,reject)=>{const transaction=db.transaction('files','readwrite');const store=transaction.objectStore('files');store.clear();for(const item of libraryFiles)store.put(item);transaction.oncomplete=resolve;transaction.onerror=()=>reject(transaction.error)})}
-async function saveLibrary(){await writeLocalLibrary();localStorage.setItem('teleprompter-cloud-dirty','1');try{await saveCloud()}catch{status.textContent='Saved on this device; sync pending'}}
+let cloudSave=Promise.resolve();
+let cloudRevision=0;
+async function saveLibrary(){
+  await writeLocalLibrary();
+  if(!cloudEnabled)return;
+  localStorage.setItem('teleprompter-cloud-dirty','1');
+  updateConnection();
+  saveCloud().catch(()=>updateConnection());
+}
 function settingsSnapshot(){return Object.fromEntries(Object.entries(fields).map(([key,field])=>[key,field.value]))}
-async function saveCloud(){if(!cloudEnabled)return;const response=await fetch('/api/library',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({files:libraryFiles,settings:settingsSnapshot()})});if(!response.ok)throw new Error('Cloud save failed');localStorage.removeItem('teleprompter-cloud-dirty')}
+function saveCloud(){
+  if(!cloudEnabled)return Promise.resolve();
+  const revision=++cloudRevision;
+  const body=JSON.stringify({files:libraryFiles,settings:settingsSnapshot()});
+  const pending=cloudSave.catch(()=>{}).then(async()=>{
+    const response=await fetch('/api/library',{
+      method:'PUT',
+      headers:{'Content-Type':'application/json'},
+      body,
+      signal:AbortSignal.timeout(8000)
+    });
+    if(!response.ok)throw new Error('Cloud save failed');
+    if(revision===cloudRevision)localStorage.removeItem('teleprompter-cloud-dirty');
+    updateConnection();
+  });
+  cloudSave=pending;
+  return pending;
+}
 function applyCloudSettings(values){
   for(const [key,value] of Object.entries(values||{})){
     if(fields[key]){
@@ -157,7 +198,7 @@ async function restoreLibrary(){
     });
     libraryFiles=numberScripts(local.sort((a,b)=>a.uploadedAt-b.uploadedAt||scriptNames.compare(a.path,b.path)));
     if(!cloudEnabled)return;
-    const response=await fetch('/api/library',{cache:'no-store'});
+    const response=await fetch('/api/library',{cache:'no-store',signal:AbortSignal.timeout(8000)});
     if(!response.ok){
       status.textContent='Sign in to load your library';
       return;
@@ -222,11 +263,33 @@ function next(){if(!running)return;if(index>=words.length-1){stop();remaining=0;
 function schedule(){if(!running)return;clearTimeout(timer);started=performance.now();scheduledDuration=remaining;timer=setTimeout(next,remaining)}
 function toggle(){if(!words.length)return;if(running){stop();play.textContent='▶ Play';status.textContent='Paused';return}if(index===words.length-1&&status.textContent==='Finished'){index=0;remaining=0}if(!remaining)remaining=duration(words[index].textContent);running=true;play.textContent='Ⅱ Pause';app.classList.add('reading');document.documentElement.requestFullscreen?.().catch(()=>{});mark();schedule()}
 let countdownTimer=0;async function startWithCountdown(){if(running)return toggle();if(!words.length)return;const seconds=Math.max(0,Math.min(10,Number(fields.countdown.value)||0));if(!seconds)return toggle();clearInterval(countdownTimer);app.classList.add('reading');for(let n=seconds;n>0;n--){countdown.hidden=false;countdown.textContent=String(n);await new Promise(resolve=>countdownTimer=setTimeout(resolve,1000))}countdown.hidden=true;toggle()}
-function loadText(content){stop();words=[];phrases=[];activeWord=null;activePhrase=null;index=0;remaining=0;script.replaceChildren();script.classList.toggle('empty',!content.trim());if(!content.trim()){script.textContent='This TXT file is empty.';status.textContent='Empty file';return}const fragment=document.createDocumentFragment();const parts=content.match(/\S+|\s+/g)||[];let phrase=null,phraseCount=0;for(const part of parts){if(/^\s+$/.test(part)){if(part.includes('\n')){fragment.append(document.createTextNode(part));phrase=null;phraseCount=0}else (phrase||fragment).append(document.createTextNode(part));continue}if(!phrase){phrase=document.createElement('span');phrase.className='phrase';phrase.dataset.index=String(phrases.length);phrases.push(phrase);fragment.append(phrase)}const node=document.createElement('span');node.className='word';node.textContent=part;node.tabIndex=0;node.setAttribute('role','button');node.setAttribute('aria-label','Hear '+part+' in US English');const hear=()=>{stop();index=words.indexOf(node);remaining=0;mark();speakWord(part)};node.addEventListener('click',hear);node.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();hear()}});words.push(node);phrase.append(node);phraseCount++;if(/[,;:.!?]["')\]]?$/.test(part)||phraseCount>=4){phrase=null;phraseCount=0}}script.append(fragment);stage.scrollTop=0;mark()}
+function loadText(content){stop();words=[];phrases=[];activeWord=null;activePhrase=null;index=0;remaining=0;script.replaceChildren();script.classList.toggle('empty',!content.trim());if(!content.trim()){script.textContent='This TXT file is empty.';status.textContent='Empty file';return}const fragment=document.createDocumentFragment();const parts=content.match(/\S+|\s+/g)||[];let phrase=null,phraseCount=0;for(const part of parts){if(/^\s+$/.test(part)){if(part.includes('\n')){fragment.append(document.createTextNode(part));phrase=null;phraseCount=0}else (phrase||fragment).append(document.createTextNode(part));continue}if(!phrase){phrase=document.createElement('span');phrase.className='phrase';phrase.dataset.index=String(phrases.length);phrases.push(phrase);fragment.append(phrase)}const node=document.createElement('span');node.className='word';node.textContent=part;node.tabIndex=0;node.setAttribute('role','button');node.setAttribute('aria-label',(muteWordSpeech.checked?'Go to ':'Hear ')+part+(muteWordSpeech.checked?'':' in US English'));const hear=()=>{stop();index=words.indexOf(node);remaining=0;mark();speakWord(part)};node.addEventListener('click',hear);node.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();hear()}});words.push(node);phrase.append(node);phraseCount++;if(/[,;:.!?]["')\]]?$/.test(part)||phraseCount>=4){phrase=null;phraseCount=0}}script.append(fragment);stage.scrollTop=0;mark()}
 function closeMenus(){document.querySelectorAll('.item-menu>button[aria-expanded="true"]').forEach(button=>{button.setAttribute('aria-expanded','false');button.nextElementSibling.hidden=true})}
 function makeMenu(label,actions){const wrap=document.createElement('span');wrap.className='item-menu';const trigger=document.createElement('button');trigger.type='button';trigger.textContent='⋯';trigger.setAttribute('aria-label','Actions for '+label);trigger.setAttribute('aria-expanded','false');const pop=document.createElement('span');pop.className='menu-pop';pop.hidden=true;pop.setAttribute('role','menu');for(const action of actions){const button=document.createElement('button');button.type='button';button.textContent=action.label;button.setAttribute('role','menuitem');if(action.danger)button.className='danger';button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();closeMenus();action.run()});pop.append(button)}trigger.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const opening=pop.hidden;closeMenus();pop.hidden=!opening;trigger.setAttribute('aria-expanded',String(opening));if(opening){const rect=trigger.getBoundingClientRect(),gap=8,width=Math.min(210,innerWidth-24),height=pop.offsetHeight;const left=Math.max(12,Math.min(innerWidth-width-12,rect.right-width));const top=rect.bottom+height+gap<=innerHeight?rect.bottom+gap:Math.max(12,rect.top-height-gap);pop.style.left=left+'px';pop.style.top=top+'px'}});wrap.append(trigger,pop);return wrap}
 document.addEventListener('click',event=>{if(!event.target.closest('.item-menu'))closeMenus()});
 async function copyFilename(name){try{await navigator.clipboard.writeText(name);status.textContent='Copied '+name}catch{status.textContent='Could not copy filename'}}
+function addFile(parent,item,recorded,showPath){
+  const row=document.createElement('div');row.className='row';const button=document.createElement('button');button.type='button';button.className='file-select';button.classList.toggle('selected',currentFilePath===item.entry.path);button.textContent=String(item.entry.number).padStart(2,'0')+' · '+item.name;button.dataset.path=item.entry.path;button.addEventListener('click',()=>{setCurrentFile(item.entry.path);loadText(item.entry.text);tree.querySelectorAll('button.selected').forEach(x=>x.classList.remove('selected'));button.classList.add('selected');if(innerWidth<=600){library.hidden=true;filesButton.setAttribute('aria-expanded','false')}});
+  const menu=makeMenu('file '+item.name,[
+    {label:recorded?'Mark as to record':'Mark recorded',run:async()=>{
+      item.entry.recorded=!recorded;
+      try{
+        await saveLibrary();
+        renderFolder();
+        status.textContent=item.name+(recorded?' moved to To record':' marked recorded');
+      }catch{
+        item.entry.recorded=recorded;
+        status.textContent='Could not save recording status';
+      }
+    }},
+    {label:'Copy filename',run:()=>copyFilename(item.name)},
+    {label:'Edit text',run:()=>{editPath=item.entry.path;$('edit-title').textContent='Edit '+item.name;$('edit-text').value=item.entry.text;editDialog.showModal()}},
+    {label:'Rename file',run:()=>askRename(item.entry.path,false,item.name)},
+    {label:'Delete file',danger:true,run:()=>{deleteFolder=false;deletePath=item.entry.path;$('delete-name').textContent=item.name;deleteDialog.showModal()}}
+  ]);
+  row.append(button,menu);parent.append(row);const stamp=document.createElement('small');stamp.className='stamp';const folderName=item.entry.path.split('/').slice(0,-1).join('/');
+  stamp.textContent=(showPath&&folderName?folderName+' · ':'')+'Uploaded '+timestamp(item.entry.uploadedAt);parent.append(stamp)
+}
 function renderFolder(){
   closeMenus();tree.replaceChildren();
   if(!libraryFiles.length){const empty=document.createElement('p');empty.className='library-empty';empty.textContent='Choose a folder to see its TXT files here.';tree.append(empty);return}
@@ -236,6 +299,10 @@ function renderFolder(){
     const heading=document.createElement('h3');
     heading.textContent=(recorded?'Recorded':'To record')+' ('+entries.length+')';
     tree.append(heading);
+    if(fileSort.value!=='folders'){
+      for(const entry of entries.sort(compareScripts))addFile(tree,{entry,name:entry.path.split('/').at(-1)},recorded,true);
+      continue;
+    }
   const root={folders:new Map(),files:[],uploadedAt:0,path:''};
   for(const entry of entries){const parts=entry.path.split('/');let node=root,current='';for(const part of parts.slice(0,-1)){current=current?current+'/'+part:part;if(!node.folders.has(part))node.folders.set(part,{folders:new Map(),files:[],uploadedAt:0,path:current});node=node.folders.get(part);node.uploadedAt=Math.max(node.uploadedAt,entry.uploadedAt)}node.files.push({name:parts.at(-1),entry})}
   function addBranch(parent,node){
@@ -247,26 +314,7 @@ function renderFolder(){
       ]);
       row.append(label,menu);summary.append(row);details.append(summary);const stamp=document.createElement('small');stamp.className='stamp';stamp.textContent='Uploaded '+timestamp(child.uploadedAt);details.append(stamp);addBranch(details,child);parent.append(details)
     }
-    for(const item of node.files.sort((a,b)=>compareScripts(a.entry,b.entry))){
-      const row=document.createElement('div');row.className='row';const button=document.createElement('button');button.type='button';button.className='file-select';button.textContent=String(item.entry.number).padStart(2,'0')+' · '+item.name;button.dataset.path=item.entry.path;button.addEventListener('click',()=>{setCurrentFile(item.entry.path);loadText(item.entry.text);tree.querySelectorAll('button.selected').forEach(x=>x.classList.remove('selected'));button.classList.add('selected');if(innerWidth<=600){library.hidden=true;filesButton.setAttribute('aria-expanded','false')}});
-      const menu=makeMenu('file '+item.name,[
-        {label:recorded?'Mark as to record':'Mark recorded',run:async()=>{
-          item.entry.recorded=!recorded;
-          try{
-            await saveLibrary();
-            renderFolder();
-          }catch{
-            item.entry.recorded=recorded;
-            status.textContent='Could not save recording status';
-          }
-        }},
-        {label:'Copy filename',run:()=>copyFilename(item.name)},
-        {label:'Edit text',run:()=>{editPath=item.entry.path;$('edit-title').textContent='Edit '+item.name;$('edit-text').value=item.entry.text;editDialog.showModal()}},
-        {label:'Rename file',run:()=>askRename(item.entry.path,false,item.name)},
-        {label:'Delete file',danger:true,run:()=>{deleteFolder=false;deletePath=item.entry.path;$('delete-name').textContent=item.name;deleteDialog.showModal()}}
-      ]);
-      row.append(button,menu);parent.append(row);const stamp=document.createElement('small');stamp.className='stamp';stamp.textContent='Uploaded '+timestamp(item.entry.uploadedAt);parent.append(stamp)
-    }
+    for(const item of node.files.sort((a,b)=>compareScripts(a.entry,b.entry)))addFile(parent,item,recorded,false);
   }
   addBranch(tree,root);
   }
@@ -294,7 +342,7 @@ speedSlider.addEventListener('input',()=>{fields.wpm.value=speedSlider.value;spe
 speedValue.addEventListener('input',()=>{fields.wpm.value=speedValue.value;speedSlider.value=speedValue.value;fields.wpm.dispatchEvent(new Event('input'));respeed()});
 fields.wpm.addEventListener('input',()=>{const value=number('wpm',155,20,500);speedSlider.value=String(Math.min(300,value));speedValue.value=value;respeed()});
 for(const [key,field] of Object.entries(fields)){if(key==='size'||key==='wpm')continue;field.addEventListener('input',respeed)}
-document.addEventListener('keydown',event=>{if(event.code==='Space'&&!['INPUT','BUTTON','TEXTAREA'].includes(document.activeElement.tagName)){event.preventDefault();toggle()}if(event.code==='Escape')closeMenus();if(event.code==='Escape'&&!settings.hidden){settings.hidden=true;settingsButton.setAttribute('aria-expanded','false')}});
+document.addEventListener('keydown',event=>{if(event.code==='Space'&&!['INPUT','BUTTON','TEXTAREA','SELECT'].includes(document.activeElement.tagName)){event.preventDefault();toggle()}if(event.code==='Escape')closeMenus();if(event.code==='Escape'&&!settings.hidden){settings.hidden=true;settingsButton.setAttribute('aria-expanded','false')}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/service-worker.js').catch(()=>{});
 </script>
 </body>

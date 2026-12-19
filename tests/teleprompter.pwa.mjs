@@ -4,13 +4,23 @@ import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 
 const root = new URL('../apps/teleprompter/', import.meta.url).pathname;
-let cloud = { files: [], settings: {} };
+let cloud = { files: [
+  { path: 'A/zulu.txt', text: 'First script.', number: 1, uploadedAt: 1, recorded: false },
+  { path: 'Z/alpha.txt', text: 'Second script.', number: 2, uploadedAt: 2, recorded: false },
+], settings: {} };
+let resumeCloudSave;
+let signalCloudSave;
 const server = createServer(async (request, response) => {
   if (request.url === '/api/library') {
     response.setHeader('Content-Type', 'application/json');
     if (request.method === 'PUT') {
       let body = '';
       for await (const part of request) body += part;
+      if (signalCloudSave) {
+        const signal = signalCloudSave;
+        signalCloudSave = undefined;
+        await new Promise(resolve => { resumeCloudSave = resolve; signal(); });
+      }
       cloud = JSON.parse(body);
       response.end(JSON.stringify({ saved: true }));
     } else response.end(JSON.stringify(cloud));
@@ -38,10 +48,34 @@ try {
   await page.locator('#settings-button').click();
   if (!(await page.locator('#install-app').isVisible())) throw new Error('Install action missing');
   await page.locator('#close-settings').click();
+  await page.locator('#files-button').click();
+  const fileRows = page.locator('#tree .file-select');
+  const sortAcceptsSpace = await page.locator('#file-sort').evaluate(select => {
+    select.focus();
+    return select.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true, cancelable: true }));
+  });
+  if (!sortAcceptsSpace) throw new Error('Playback intercepted the sort selector keyboard shortcut');
+  await fileRows.nth(1).waitFor();
+  for (const [sort, expected] of [['name', 'Z/alpha.txt'], ['number', 'A/zulu.txt'], ['newest', 'Z/alpha.txt']]) {
+    await page.locator('#file-sort').selectOption(sort);
+    if (await fileRows.first().getAttribute('data-path') !== expected) throw new Error('Queue did not sort across folders by '+sort);
+  }
+  const cloudSaveStarted = new Promise(resolve => { signalCloudSave = resolve; });
+  await page.getByRole('button', { name: 'Actions for file alpha.txt' }).click();
+  await page.getByRole('menuitem', { name: 'Mark recorded', exact: true }).click();
+  await page.getByRole('heading', { name: 'Recorded (1)', exact: true }).waitFor({ timeout: 1800 });
+  await cloudSaveStarted;
+  resumeCloudSave?.();
+  await page.waitForFunction(() => localStorage.getItem('teleprompter-cloud-dirty') === null);
+  await page.getByRole('button', { name: 'Actions for file alpha.txt' }).click();
+  await page.getByRole('menuitem', { name: 'Mark as to record', exact: true }).click();
+  await page.getByRole('heading', { name: 'To record (2)', exact: true }).waitFor();
+  await page.waitForFunction(() => localStorage.getItem('teleprompter-cloud-dirty') === null);
+  await page.locator('#files-button').click();
   await page.locator('#file').setInputFiles({ name: 'offline-script.txt', mimeType: 'text/plain', buffer: Buffer.from('Offline reading works.') });
   await page.locator('#tree button[data-path="offline-script.txt"]').waitFor({ state: 'attached' });
   await page.waitForFunction(() => localStorage.getItem('teleprompter-cloud-dirty') === null);
-  if (cloud.files[0]?.path !== 'offline-script.txt') throw new Error('Online save failed');
+  if (cloud.files.find(file => file.path === 'offline-script.txt')?.path !== 'offline-script.txt') throw new Error('Online save failed');
   await context.setOffline(true);
   await page.reload();
   await page.locator('#files-button').click();
@@ -59,14 +93,15 @@ try {
   if (!(await page.locator('#script').textContent()).includes('Edited while offline.')) throw new Error('Offline edit was lost');
   await context.setOffline(false);
   await page.waitForFunction(() => localStorage.getItem('teleprompter-cloud-dirty') === null);
-  if (cloud.files[0]?.text !== 'Edited while offline.') throw new Error('Offline edit did not sync');
-  const scriptNumber = cloud.files[0]?.number;
+  if (cloud.files.find(file => file.path === 'offline-script.txt')?.text !== 'Edited while offline.') throw new Error('Offline edit did not sync');
+  const scriptNumber = cloud.files.find(file => file.path === 'offline-script.txt')?.number;
   if (!Number.isSafeInteger(scriptNumber) || scriptNumber < 1) throw new Error('Script number did not sync');
   await page.locator('#files-button').click();
   await page.getByRole('button', { name: 'Actions for file offline-script.txt' }).click();
   await page.getByRole('menuitem', { name: 'Mark recorded', exact: true }).click();
   await page.getByRole('heading', { name: 'Recorded (1)', exact: true }).waitFor();
-  if (cloud.files[0]?.recorded !== true) throw new Error('Recorded status did not sync');
+  await page.waitForFunction(() => localStorage.getItem('teleprompter-cloud-dirty') === null);
+  if (cloud.files.find(file => file.path === 'offline-script.txt')?.recorded !== true) throw new Error('Recorded status did not sync');
   const secondContext = await browser.newContext();
   const secondPage = await secondContext.newPage();
   await secondPage.goto(url);
@@ -78,6 +113,7 @@ try {
   console.log('PWA install metadata, offline launch, local editing, reconnect sync, and mobile layout passed');
   await context.close();
 } finally {
+  resumeCloudSave?.();
   await browser.close();
   await new Promise(resolve => server.close(resolve));
 }

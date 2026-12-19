@@ -23,7 +23,19 @@ for (const width of [320, 390, 600, 768, 1024, 1440]) {
   await page.locator('.word').first().click();
   const spoken = await page.evaluate(() => window.__spoken[0]);
   if (spoken?.text !== 'Hello' || spoken.lang !== 'en-US' || spoken.voice !== 'US English') throw new Error('US pronunciation failed: '+JSON.stringify(spoken));
-  if (await page.locator('#current-file').getAttribute('aria-label') !== 'Copy filename sample.txt') throw new Error('Filename copy button missing');
+  await page.locator('#settings-button').click();
+  const mute = page.getByRole('checkbox', { name: 'Mute word pronunciation' });
+  await mute.check({ timeout: 1800 });
+  await page.locator('#close-settings').click();
+  await page.locator('.word').nth(1).click();
+  if (await page.evaluate(() => window.__spoken.length) !== 1) throw new Error('Word pronounced while muted');
+  await page.reload();
+  await page.locator('#settings-button').click();
+  if (!await mute.isChecked()) throw new Error('Word pronunciation setting did not persist');
+  await mute.uncheck();
+  await page.locator('#close-settings').click();
+  await page.locator('#file').setInputFiles({ name: 'sample.txt', mimeType: 'text/plain', buffer: Buffer.from('Hello world, this is a test. Next sentence.') });
+  await page.getByRole('button', { name: 'Copy filename sample.txt' }).waitFor();
   await page.evaluate(() => { window.__copied = []; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async text => window.__copied.push(text) } }); });
   await page.locator('#current-file').click();
   if (await page.evaluate(() => window.__copied[0]) !== 'sample.txt') throw new Error('Filename copy failed');
@@ -63,6 +75,7 @@ for (const width of [320, 390, 600, 768, 1024, 1440]) {
     input.files = transfer.files;
     input.dispatchEvent(new Event('change', { bubbles: true }));
   });
+  await page.locator('#file-sort').selectOption('folders');
   await page.locator('#tree button[data-path="Root/Part A/one.txt"]').waitFor();
   const folderVisible = await page.locator('#tree summary').allTextContents();
   await page.locator('#tree button[data-path="Root/Part A/one.txt"]').click();
@@ -123,6 +136,7 @@ for (const width of [320, 390, 600, 768, 1024, 1440]) {
   await page.locator('#delete-confirm').click();
   await page.locator('#delete-dialog').waitFor({ state: 'hidden' });
   if (await page.locator('#tree button[data-path="sample.txt"]').count()) throw new Error('File delete failed');
+  await page.locator('#file-sort').selectOption('folders');
   await page.getByRole('button', { name: 'Actions for folder Root' }).click();
   await page.getByRole('menuitem', { name: 'Delete folder' }).click();
   await page.locator('#delete-confirm').click();
